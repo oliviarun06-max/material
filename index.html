@@ -103,6 +103,7 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <label>구분<select id="r_cat"><option>Tube</option><option>Fitting</option><option>Valve</option><option>Gasket</option><option>Seal</option><option>기타 접액부품</option></select></label>
 <label>품명<input id="r_desc" placeholder="90° Elbow"></label>
 <label>규격(Size)<input id="r_size" placeholder='1-1/2"'></label>
+<label>Ident Code<input id="r_ident" placeholder="TB01-000123" autocapitalize="characters"></label>
 <label>Line Class<select id="r_lc"></select></label>
 <label>재질<input id="r_mat" placeholder="316L"></label>
 <label>두께 (mm)<input id="r_wall" inputmode="decimal"></label>
@@ -131,7 +132,8 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 </form>
 
 <h3>엑셀에서 붙여넣어 일괄 입고</h3>
-<p class="sm mut">엑셀에서 아래 순서의 열을 복사해 붙여넣으세요 (제목행은 자동 제외). 증빙·검사는 등록 후 목록에서 일괄 체크합니다.<br>입고일 · 구분 · 품명 · 규격 · 재질 · 두께 · Ra · EP(Y/N) · Line Class · Heat No · Lot No · 수량 · 단위 · 공급사 · 보관구역 · Gasket재질</p>
+<p class="sm mut">엑셀에서 아래 순서의 열을 복사해 붙여넣으세요 (제목행은 자동 제외). 증빙·검사는 등록 후 목록에서 일괄 체크합니다.<br>입고일 · 구분 · 품명 · 규격 · 재질 · 두께 · Ra · EP(Y/N) · Line Class · Heat No · Lot No · 수량 · 단위 · 공급사 · 보관구역 · Gasket재질 · Ident Code</p>
+<p class="sm mut">Ident Code를 넣으면 작업일보 앱의 용접 자재 Heat 선택 목록에 합격 Heat만 나타납니다.</p>
 <textarea id="r_paste" placeholder="여기에 붙여넣기"></textarea>
 <div class="row"><button type="button" id="r_import">붙여넣은 내용 입고 등록</button><span id="r_pmsg" class="sm mut"></span></div>
 
@@ -317,8 +319,10 @@ async function sync(full){if(busy||!SET.code)return;busy=true;setMode('sync');
   if(ops.length){const bad=j.res.filter(x=>!x.ok);Q=Q.slice(ops.length);wr(K.q,Q);if(bad.length){toast(bad.some(x=>x.err==='admin')?'관리자 권한이 필요한 변경은 반영되지 않았습니다':'일부 저장 실패: '+bad[0].err);busy=false;return sync(true)}}
   merge(j.rows);role=j.role;since=Math.max(0,j.now-5000);lastSync=Date.now();saveData();setMode('ok');renderAll();busy=false;if(Q.length)sync()}
  catch(e){busy=false;if(e&&e.err)return;setMode('off')}}
-async function put(c,o){o={...o,ts:Date.now()};const i=S[c].findIndex(x=>x.id===o.id);if(i<0)S[c].push(o);else S[c][i]=o;
- Q=Q.filter(x=>!(x.c===c&&x.id===o.id));Q.push({c,id:o.id,o:JSON.parse(JSON.stringify(o))});wr(K.q,Q);saveData();renderAll();setMode();clearTimeout(put.t);put.t=setTimeout(sync,600)}
+async function put(c,o){o={...o,ts:Date.now()};if(c==='rcv'){if(o.ident)o.ident=String(o.ident).trim().toUpperCase();o.st=chk(o).st}const i=S[c].findIndex(x=>x.id===o.id);if(i<0)S[c].push(o);else S[c][i]=o;
+ Q=Q.filter(x=>!(x.c===c&&x.id===o.id));Q.push({c,id:o.id,o:JSON.parse(JSON.stringify(o))});wr(K.q,Q);saveData();
+ if(c==='lc'||c==='gs')for(const r of S.rcv.slice())if(chk(r).st!==r.st)await put('rcv',r);
+ renderAll();setMode();clearTimeout(put.t);put.t=setTimeout(sync,600)}
 async function del(c,id){S[c]=S[c].filter(x=>x.id!==id);Q=Q.filter(x=>!(x.c===c&&x.id===id));Q.push({c,id,del:true});wr(K.q,Q);saveData();renderAll();setMode();clearTimeout(put.t);put.t=setTimeout(sync,600)}
 
 function gfit(G,L){const r=[];const need=Math.max(nv(L.top)??-999,L.st?nv(L.stT)??-999:-999);
@@ -368,7 +372,7 @@ const chip=s=>`<span class="chip ${s==='불합격'?'n':s==='보류'?'h':''}">${e
 const rLabel=r=>`${r.heat||r.lot||'-'} · ${r.desc||r.cat} ${r.size||''} ${r.mat||r.gmat||''}`;
 
 /* ---- forms ---- */
-const RF=['date','cat','desc','size','lc','mat','wall','ra','gmat','heat','lot','qty','unit','vendor','zone','by','note'];
+const RF=['date','cat','desc','size','ident','lc','mat','wall','ra','gmat','heat','lot','qty','unit','vendor','zone','by','note'];
 let rEdit=null,iEdit=null,xEdit=null,lEdit=null,gEdit=null;
 function rRead(){const o={id:rEdit||uid()};RF.forEach(k=>o[k]=$('r_'+k).value.trim());o.ep=$('r_ep').checked;
  o.d={apv:$('r_d_apv').checked,mtc:$('r_d_mtc').checked,ra:$('r_d_ra').checked,ep:$('r_d_ep').checked};o.i={};INSP.forEach(([k])=>o.i[k]=$('r_i_'+k).value);
@@ -388,13 +392,13 @@ $('r_import').onclick=async()=>{const rows=$('r_paste').value.split(/\r?\n/).map
  const cats=['Tube','Fitting','Valve','Gasket','Seal'];let n=0;const yes=v=>/^(y|yes|o|예|1|ep|true)$/i.test(String(v).trim());
  for(const c of rows){if(/입고일|date/i.test(c[0]))continue;const t=c.map(x=>(x||'').trim());
   const cat=cats.find(k=>k.toLowerCase()===String(t[1]).toLowerCase())||(t[1]?'기타 접액부품':'Tube');
-  const o={id:uid(),at:Date.now(),date:t[0]||today(),cat,desc:t[2],size:t[3],mat:t[4],wall:t[5],ra:t[6],ep:yes(t[7]),lc:t[8],heat:t[9],lot:t[10],qty:t[11],unit:t[12]||'EA',vendor:t[13],zone:t[14],gmat:t[15]||'',by:'',note:'',d:{},i:{}};
+  const o={id:uid(),at:Date.now(),date:t[0]||today(),cat,desc:t[2],size:t[3],mat:t[4],wall:t[5],ra:t[6],ep:yes(t[7]),lc:t[8],heat:t[9],lot:t[10],qty:t[11],unit:t[12]||'EA',vendor:t[13],zone:t[14],gmat:t[15]||'',ident:(t[16]||'').toUpperCase(),by:'',note:'',d:{},i:{}};
   await put('rcv',o);n++}
  $('r_pmsg').textContent=n+'건 등록했습니다';if(n)$('r_paste').value=''};
 
 function rList(){const q=$('r_q').value.toLowerCase(),f=$('r_f').value;
  const rows=S.rcv.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0)).map(r=>({r,c:chk(r)})).filter(({r,c})=>(!f||c.st===f)&&(!q||[r.heat,r.lot,r.desc,r.size,r.mat,r.vendor].join(' ').toLowerCase().includes(q)));
- $('r_list').innerHTML=rows.map(({r,c})=>`<tr><td><input type="checkbox" class="sel" data-id="${esc(r.id)}" aria-label="선택" style="width:20px;height:20px;min-height:0"></td><td>${chip(c.st)}</td><td>${esc(r.date)}</td><td>${esc(r.desc||r.cat)}<br><span class="mut sm">${esc(r.size)} · ${esc(r.cat)}</span></td><td>${esc(r.mat||r.gmat)}${r.ep?' EP':''}<br><span class="mut sm">${esc(r.lc)}</span></td><td>${esc(r.heat)}<br><span class="mut sm">${esc(r.lot)}</span></td><td>${esc(r.qty)} ${esc(r.unit)}<br><span class="mut sm">재고 ${stock(r)}</span></td><td class="sm">${[...c.bad.map(x=>`<span class="bad">${esc(x)}</span>`),...c.hold.map(esc),...c.warn.map(x=>`<span class="mut">${esc(x)}</span>`)].join('<br>')}</td><td><button type="button" class="g" data-ed="${esc(r.id)}">수정</button></td></tr>`).join('')||`<tr><td colspan="9" class="mut">등록된 입고 자재가 없습니다. 위 양식이나 엑셀 붙여넣기로 등록하세요.</td></tr>`}
+ $('r_list').innerHTML=rows.map(({r,c})=>`<tr><td><input type="checkbox" class="sel" data-id="${esc(r.id)}" aria-label="선택" style="width:20px;height:20px;min-height:0"></td><td>${chip(c.st)}</td><td>${esc(r.date)}</td><td>${esc(r.desc||r.cat)}<br><span class="mut sm">${esc(r.size)} · ${esc(r.cat)}${r.ident?' · '+esc(r.ident):''}</span></td><td>${esc(r.mat||r.gmat)}${r.ep?' EP':''}<br><span class="mut sm">${esc(r.lc)}</span></td><td>${esc(r.heat)}<br><span class="mut sm">${esc(r.lot)}</span></td><td>${esc(r.qty)} ${esc(r.unit)}<br><span class="mut sm">재고 ${stock(r)}</span></td><td class="sm">${[...c.bad.map(x=>`<span class="bad">${esc(x)}</span>`),...c.hold.map(esc),...c.warn.map(x=>`<span class="mut">${esc(x)}</span>`)].join('<br>')}</td><td><button type="button" class="g" data-ed="${esc(r.id)}">수정</button></td></tr>`).join('')||`<tr><td colspan="9" class="mut">등록된 입고 자재가 없습니다. 위 양식이나 엑셀 붙여넣기로 등록하세요.</td></tr>`}
 $('r_q').oninput=rList;$('r_f').onchange=rList;
 $('r_list').onclick=e=>{const id=e.target.dataset?.ed;if(id){rFill(S.rcv.find(x=>x.id===id));$('rForm').scrollIntoView({block:'start'})}};
 $('r_all').onchange=e=>document.querySelectorAll('#r_list .sel').forEach(c=>c.checked=e.target.checked);
@@ -431,9 +435,9 @@ function sList(){const q=$('s_q').value.toLowerCase(),nz=$('s_nz').checked;
  $('s_zone').innerHTML=Object.values(z).map(v=>{const mix=zm[v.zone].size>1&&v.zone!=='미지정';return`<tr><td>${esc(v.mat)}</td><td>${esc(v.zone)}</td><td>${v.n}</td><td>${v.s}</td><td>${mix?'<span class="bad">한 구역에 재질 혼재</span>':v.bad?'<span class="bad">기준 구역과 다름 '+v.bad+'건</span>':'정상'}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">입고 자재가 없습니다.</td></tr>'}
 $('s_q').oninput=sList;$('s_nz').onchange=sList;
 function tOut(){const q=$('t_q').value.trim().toLowerCase();if(!q){$('t_out').innerHTML='<p class="mut">Heat No, Lot No, ISO 도면번호 또는 Joint No를 입력하세요.</p>';return}
- const rs=S.rcv.filter(r=>[r.heat,r.lot].join(' ').toLowerCase().includes(q)),xs=S.iss.filter(x=>[x.iso,x.line,x.loc].join(' ').toLowerCase().includes(q)),vs=S.xv.filter(x=>[x.tag,x.sn,x.iso,x.line].join(' ').toLowerCase().includes(q));
+ const rs=S.rcv.filter(r=>[r.heat,r.lot,r.ident].join(' ').toLowerCase().includes(q)),xs=S.iss.filter(x=>[x.iso,x.line,x.loc].join(' ').toLowerCase().includes(q)),vs=S.xv.filter(x=>[x.tag,x.sn,x.iso,x.line].join(' ').toLowerCase().includes(q));
  const card=r=>{const c=chk(r),d=r.d||{},h=S.iss.filter(x=>x.rid===r.id);return`<div class="card"><b>${esc(r.heat||'-')}</b> / ${esc(r.lot||'-')} ${chip(c.st)}<dl>
- <div><dt>자재</dt><dd>${esc(r.desc||r.cat)} ${esc(r.size)} · ${esc(r.mat||r.gmat)}${r.ep?' EP':''}</dd></div><div><dt>입고</dt><dd>${esc(r.date)} · ${esc(r.qty)} ${esc(r.unit)} · ${esc(r.vendor)}</dd></div>
+ <div><dt>자재</dt><dd>${esc(r.desc||r.cat)} ${esc(r.size)} · ${esc(r.mat||r.gmat)}${r.ep?' EP':''}</dd></div><div><dt>Ident Code</dt><dd>${esc(r.ident||'-')}</dd></div><div><dt>입고</dt><dd>${esc(r.date)} · ${esc(r.qty)} ${esc(r.unit)} · ${esc(r.vendor)}</dd></div>
  <div><dt>Line Class · 보관</dt><dd>${esc(r.lc)} · ${esc(r.zone)}</dd></div><div><dt>증빙</dt><dd>${['apv:승인서','mtc:MTC','ra:조도','ep:EP'].map(s=>{const [k,n]=s.split(':');return (d[k]?'✓ ':'✗ ')+n}).join('  ')}</dd></div>
  <div><dt>입고검사</dt><dd>${INSP.map(([k,n])=>n+' '+(r.i?.[k]==='ok'?'적합':r.i?.[k]==='ng'?'부적합':'-')).join(' · ')}</dd></div><div><dt>현재 재고</dt><dd>${stock(r)} ${esc(r.unit)}</dd></div></dl>
  <div class="scroll"><table><thead><tr><th>일자</th><th>구분</th><th>수량</th><th>ISO</th><th>Line</th><th>설치위치</th><th>수령자</th></tr></thead><tbody>${h.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.kind)}</td><td>${esc(x.qty)}</td><td>${esc(x.iso)}</td><td>${esc(x.line)}</td><td>${esc(x.loc)}</td><td>${esc(x.who)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">불출 이력 없음</td></tr>'}</tbody></table></div></div>`};
@@ -503,7 +507,7 @@ function renderAll(){const lo='<option value="">선택</option>'+S.lc.map(x=>`<o
  iOpts();rVerd();iVerd();xVerd();rList();iList();sList();tOut();xList();stdList();dash()}
 
 /* excel / backup */
-const SH={rcv:()=>[['판정','입고일','구분','품명','규격','재질','두께','Ra','EP','Line Class','Heat No','Lot No','수량','단위','재고','공급사','보관구역','Gasket재질','승인서','MTC','조도','EP증빙','규격검사','손상','오염','식별','검사자','사유'],...S.rcv.map(r=>{const c=chk(r),d=r.d||{},i=r.i||{},y=v=>v?'O':'',k=v=>v==='ok'?'적합':v==='ng'?'부적합':'';return[c.st,r.date,r.cat,r.desc,r.size,r.mat,r.wall,r.ra,r.ep?'Y':'',r.lc,r.heat,r.lot,nv(r.qty)??r.qty,r.unit,stock(r),r.vendor,r.zone,r.gmat,y(d.apv),y(d.mtc),y(d.ra),y(d.ep),k(i.spec),k(i.dmg),k(i.ctm),k(i.mark),r.by,[...c.bad,...c.hold,...c.warn].join(' / ')]})],
+const SH={rcv:()=>[['판정','입고일','구분','품명','규격','재질','두께','Ra','EP','Line Class','Ident Code','Heat No','Lot No','수량','단위','재고','공급사','보관구역','Gasket재질','승인서','MTC','조도','EP증빙','규격검사','손상','오염','식별','검사자','사유'],...S.rcv.map(r=>{const c=chk(r),d=r.d||{},i=r.i||{},y=v=>v?'O':'',k=v=>v==='ok'?'적합':v==='ng'?'부적합':'';return[c.st,r.date,r.cat,r.desc,r.size,r.mat,r.wall,r.ra,r.ep?'Y':'',r.lc,r.ident,r.heat,r.lot,nv(r.qty)??r.qty,r.unit,stock(r),r.vendor,r.zone,r.gmat,y(d.apv),y(d.mtc),y(d.ra),y(d.ep),k(i.spec),k(i.dmg),k(i.ctm),k(i.mark),r.by,[...c.bad,...c.hold,...c.warn].join(' / ')]})],
  iss:()=>[['일자','구분','Heat No','Lot No','품명','규격','재질','수량','단위','설치 LC','ISO','Line No','설치위치','수령자','비고'],...S.iss.map(x=>{const r=S.rcv.find(y=>y.id===x.rid)||{};return[x.date,x.kind,r.heat,r.lot,r.desc,r.size,r.mat||r.gmat,nv(x.qty)??x.qty,r.unit,x.lc,x.iso,x.line,x.loc,x.who,x.note]})],
  stock:()=>[['품명','규격','재질','EP','Heat No','Lot No','판정','입고','불출','반납','재고','단위','보관구역'],...S.rcv.map(r=>{const m=moves(r.id);return[r.desc,r.size,r.mat||r.gmat,r.ep?'Y':'',r.heat,r.lot,chk(r).st,nv(r.qty)??r.qty,m.o,m.b,stock(r),r.unit,r.zone]})],
  xv:()=>[['Tag No','Serial No','Size','사양','인수일','인수검수','보관위치','상태','Body설치','Actuator설치','ISO','Line No','설치일','반납일','비고','확인사항'],...S.xv.map(x=>[x.tag,x.sn,x.size,x.desc,x.rdate,x.rchk==='ok'?'완료':x.rchk==='ng'?'이상':'',x.store,x.st,x.body?'O':'',x.act?'O':'',x.iso,x.line,x.idate,x.rtdate,x.note,xcheck(x).join(' / ')])],
