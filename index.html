@@ -56,7 +56,7 @@ nav a b{font-size:12px;margin-left:4px;background:var(--y);color:#101418;border-
 <div class="in">
 <div class="top"><div><h1>BPE 배관자재 관리</h1><p class="mut" style="margin:8px 0 0">일반시방 4. 자재관리 1)~6) 항목을 입고부터 설치 위치까지 자동 판정합니다.</p></div><div><div id="mode">접속 정보를 확인하는 중…</div><div id="who" class="sm mut"></div></div></div>
 <nav class="scroll" id="nav">
-<a href="#dash">현황</a><a href="#rcv">입고·검사</a><a href="#iss">불출·반납</a><a href="#req" class="w">불출 신청</a><a href="#stock" class="w">재고</a><a href="#trace">Heat/Lot 추적</a><a href="#xv">지급 XV</a><a href="#std">기준 설정</a><a href="#data">엑셀·백업</a><a href="#set" class="w">설정</a>
+<a href="#dash">현황</a><a href="#rcv">입고·검사</a><a href="#iss">불출·반납</a><a href="#req" class="w">불출·반납 신청</a><a href="#stock" class="w">재고</a><a href="#trace">Heat/Lot 추적</a><a href="#xv">지급 XV</a><a href="#std">기준 설정</a><a href="#data">엑셀·백업</a><a href="#set" class="w">설정</a>
 </nav>
 </div>
 </header>
@@ -96,7 +96,7 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 .ls td button{min-height:36px;padding:0 10px;font-size:14px}
 </style>
 <section data-v="rcv" class="band"><div class="in">
-<h2 id="rTitle">입고 등록</h2>
+<div class="adm"><h2 id="rTitle">입고 등록</h2>
 <form id="rForm">
 <div class="f">
 <label>입고일<input type="date" id="r_date"></label>
@@ -136,15 +136,16 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <p class="sm mut">Ident Code를 넣으면 작업일보 앱의 용접 자재 Heat 선택 목록에 합격 Heat만 나타납니다.</p>
 <textarea id="r_paste" placeholder="여기에 붙여넣기"></textarea>
 <div class="row"><button type="button" id="r_import">붙여넣은 내용 입고 등록</button><span id="r_pmsg" class="sm mut"></span></div>
+</div>
 
 <h3>입고 목록</h3>
 <div class="row"><input type="search" id="r_q" placeholder="Heat, 품명, 규격 검색"><select id="r_f" style="max-width:160px"><option value="">전체 판정</option><option>합격</option><option>보류</option><option>불합격</option></select></div>
-<div class="row"><span class="sm mut">선택 항목:</span><button type="button" class="g" id="b_docs">증빙 4종 제출 체크</button><button type="button" class="g" id="b_insp">입고검사 4항목 적합</button><button type="button" class="g adm" id="b_del">삭제</button></div>
+<div class="row adm"><span class="sm mut">선택 항목:</span><button type="button" class="g" id="b_docs">증빙 4종 제출 체크</button><button type="button" class="g" id="b_insp">입고검사 4항목 적합</button><button type="button" class="g adm" id="b_del">삭제</button></div>
 <div class="scroll"><table class="ls stack"><thead><tr><th><input type="checkbox" id="r_all" aria-label="전체 선택" style="width:20px;height:20px;min-height:0"></th><th>판정</th><th>입고일</th><th>품명 / 규격</th><th>재질 · LC</th><th>Heat / Lot</th><th>수량 · 재고</th><th>사유</th><th></th></tr></thead><tbody id="r_list"></tbody></table></div>
 </div></section>
 
 <section data-v="iss" class="band"><div class="in">
-<h2 id="iTitle">불출·반납 등록</h2>
+<div class="adm"><h2 id="iTitle">불출·반납 등록</h2>
 <p class="mut sm">입고검사 합격 자재만 선택됩니다. 설치 라인의 Line Class와 재질·조도·EP·Gasket 조건이 맞지 않으면 저장이 막힙니다 (조항 3, 4, 6).</p>
 <form id="iForm"><div class="f">
 <label>일자<input type="date" id="i_date"></label>
@@ -159,7 +160,7 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <label>비고<input id="i_note"></label>
 </div>
 <div class="verd" id="i_verd"></div>
-<div class="row"><button type="submit" id="i_save">저장</button><button type="button" class="g" id="i_reset">새로 작성</button></div></form>
+<div class="row"><button type="submit" id="i_save">저장</button><button type="button" class="g" id="i_reset">새로 작성</button></div></form></div>
 <h3>불출·반납 내역</h3>
 <div class="row"><input type="search" id="i_q" placeholder="Heat, ISO, 위치 검색"></div>
 <div class="scroll"><table class="ls stack"><thead><tr><th>일자</th><th>구분</th><th>Heat / Lot</th><th>자재</th><th>수량</th><th>ISO · Line</th><th>설치위치</th><th>수령자</th><th></th></tr></thead><tbody id="i_list"></tbody></table></div>
@@ -168,9 +169,11 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <style>.cat{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.cat input{min-height:40px}.cat button{min-height:40px;padding:0 12px}
 .rq{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}.rq h4{margin:0 0 4px;font-size:16px}.rq ul{margin:6px 0;padding-left:18px}.rq li{margin:4px 0}.rq select{min-height:38px;font-size:14px;padding:4px 8px;max-width:360px}.rq .row{margin:8px 0 0}</style>
 <section data-v="req" class="band"><div class="in">
-<h2>자재 불출 신청</h2>
-<p class="mut sm">입고검사 합격 자재 중 재고가 있는 것만 신청할 수 있습니다. 가용 수량 = 재고 − 다른 대기 신청 수량.</p>
+<h2>자재 불출·반납 신청</h2>
+<div class="wk-only">
+<p class="mut sm" id="q_help"></p>
 <div class="f">
+<label>신청 구분<select id="q_kind"><option value="불출">불출 신청</option><option value="반납">반납 신청</option></select></label>
 <label>ISO 도면번호<input id="q_iso"></label>
 <label>Line No.<input id="q_line"></label>
 <label>설치위치 / Joint No.<input id="q_loc"></label>
@@ -178,13 +181,15 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <label>필요일<input type="date" id="q_need"></label>
 <label>비고<input id="q_note"></label>
 </div>
-<h3>재고에서 자재 고르기</h3>
+<h3 id="q_pick">재고에서 자재 고르기</h3>
 <div class="row"><input type="search" id="q_s" placeholder="품명, 규격, 재질 검색"></div>
 <div id="q_cat"></div>
 <h3>신청할 자재 <span id="q_cnt" class="mut sm"></span></h3>
 <div id="q_cart"></div>
 <div class="verd" id="q_verd"></div>
-<div class="row"><button type="button" id="q_send">불출 신청</button><button type="button" class="g" id="q_clear">비우기</button></div>
+<div class="row"><button type="button" id="q_send">신청</button><button type="button" class="g" id="q_clear">비우기</button></div>
+</div>
+<p class="ofc mut sm">배관사가 보낸 불출·반납 신청입니다. 처리는 자재 관리자(관리자 코드)만 할 수 있습니다.</p>
 <h3 class="ofc">처리 대기 신청</h3>
 <div id="q_pend" class="ofc"></div>
 <h3><span class="wk-only">내 신청 현황</span><span class="ofc">처리 완료 신청</span></h3>
@@ -212,7 +217,7 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <section data-v="xv" class="band"><div class="in">
 <h2 id="xTitle">지급 자동 다이아프램 밸브 (XV)</h2>
 <p class="mut sm">계장업체 지급품. 인수·검수·하역·운반·보관·설치는 배관 협력업체 범위이며, Tag/Serial No.별로 손망실을 관리하고 미사용품은 반납합니다 (조항 5, 6).</p>
-<form id="xForm"><div class="f">
+<form id="xForm" class="adm"><div class="f">
 <label>Tag No.<input id="x_tag"></label>
 <label>Serial No.<input id="x_sn"></label>
 <label>Size<input id="x_size"></label>
@@ -240,7 +245,7 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <p class="mut sm">승인된 Line Class와 Gasket·Seal 재질 기준을 등록하면 입고·불출 판정에 자동 적용됩니다 (조항 1, 4).</p>
 <div class="row adm" id="seedRow"><button type="button" class="g" id="seed">예시 기준 불러오기</button><span class="sm mut">예시값입니다. 반드시 승인된 Line Class·제조사 자료로 바꿔 쓰세요.</span></div>
 <h3 id="lTitle">Line Class</h3>
-<p class="sm mut team-only">기준 수정은 관리자 코드로 접속한 경우에만 할 수 있습니다.</p>
+<p class="sm mut team-only">기준 수정은 자재 관리자(관리자 코드)만 할 수 있습니다.</p>
 <form id="lForm" class="adm"><div class="f">
 <label>Line Class<input id="l_code" placeholder="BP-1"></label>
 <label>재질<input id="l_mat" placeholder="316L"></label>
@@ -287,7 +292,7 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 
 <section data-v="set" class="band"><div class="in">
 <h2>접속 설정</h2>
-<p class="mut sm" id="gate">처음 한 번만 입력하면 이 기기에 저장됩니다. 배관사 코드는 재고 조회·불출 신청, 현장 코드는 입고·불출·XV 등록, 관리자 코드는 기준 설정·삭제·복원까지 할 수 있습니다.</p>
+<p class="mut sm" id="gate">처음 한 번만 입력하면 이 기기에 저장됩니다. 배관사 코드는 재고 확인·불출/반납 신청, 관리자 코드(자재 관리자)는 모든 등록·수정·신청 처리, 현장 코드는 조회만 할 수 있습니다.</p>
 <form id="sForm"><div class="f">
 <label style="grid-column:1/-1">서버 주소 (Apps Script 웹 앱 URL)<input id="s_url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
 <label>이름<input id="s_name" placeholder="홍길동"></label>
@@ -330,7 +335,7 @@ const gsOf=n=>S.gs.find(x=>x.name===n);
 
 function setMode(m){if(m)mode=m;const t=lastSync?new Date(lastSync).toTimeString().slice(0,5):'';
  $('mode').textContent=(mode==='ok'?`동기화됨 ${t}`:mode==='off'?'오프라인 · 연결되면 자동 전송':mode==='sync'?'동기화 중…':mode==='code'?'접속 코드를 확인하세요':mode==='nourl'?'서버 주소가 없습니다':mode)+(Q.length?` · 전송 대기 ${Q.length}건`:'');
- $('who').textContent=role?`${SET.name||''}${SET.org?' · '+SET.org:''} · ${role==='admin'?'관리자':role==='worker'?'배관사':'현장'}`:'';
+ $('who').textContent=role?`${SET.name||''}${SET.org?' · '+SET.org:''} · ${role==='admin'?'자재 관리자':role==='worker'?'배관사':'조회 전용'}`:'';
  document.body.classList.toggle('team',role!=='admin');document.body.classList.toggle('worker',role==='worker');document.body.classList.toggle('out',!role)}
 function toast(t){const m=$('mode');m.textContent=t;m.style.color='var(--red)';setTimeout(()=>{m.style.color='';setMode()},5000)}
 async function call(body){const u=URL_();if(!u){setMode('nourl');throw{err:'nourl'}}
@@ -424,7 +429,7 @@ $('r_import').onclick=async()=>{const rows=$('r_paste').value.split(/\r?\n/).map
 
 function rList(){const q=$('r_q').value.toLowerCase(),f=$('r_f').value;
  const rows=S.rcv.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0)).map(r=>({r,c:chk(r)})).filter(({r,c})=>(!f||c.st===f)&&(!q||[r.heat,r.lot,r.desc,r.size,r.mat,r.vendor].join(' ').toLowerCase().includes(q)));
- $('r_list').innerHTML=rows.map(({r,c})=>`<tr><td><input type="checkbox" class="sel" data-id="${esc(r.id)}" aria-label="선택" style="width:20px;height:20px;min-height:0"></td><td>${chip(c.st)}</td><td>${esc(r.date)}</td><td>${esc(r.desc||r.cat)}<br><span class="mut sm">${esc(r.size)} · ${esc(r.cat)}${r.ident?' · '+esc(r.ident):''}</span></td><td>${esc(r.mat||r.gmat)}${r.ep?' EP':''}<br><span class="mut sm">${esc(r.lc)}</span></td><td>${esc(r.heat)}<br><span class="mut sm">${esc(r.lot)}</span></td><td>${esc(r.qty)} ${esc(r.unit)}<br><span class="mut sm">재고 ${stock(r)}</span></td><td class="sm">${[...c.bad.map(x=>`<span class="bad">${esc(x)}</span>`),...c.hold.map(esc),...c.warn.map(x=>`<span class="mut">${esc(x)}</span>`)].join('<br>')}</td><td><button type="button" class="g" data-ed="${esc(r.id)}">수정</button></td></tr>`).join('')||`<tr><td colspan="9" class="mut">등록된 입고 자재가 없습니다. 위 양식이나 엑셀 붙여넣기로 등록하세요.</td></tr>`}
+ $('r_list').innerHTML=rows.map(({r,c})=>`<tr><td><input type="checkbox" class="sel" data-id="${esc(r.id)}" aria-label="선택" style="width:20px;height:20px;min-height:0"></td><td>${chip(c.st)}</td><td>${esc(r.date)}</td><td>${esc(r.desc||r.cat)}<br><span class="mut sm">${esc(r.size)} · ${esc(r.cat)}${r.ident?' · '+esc(r.ident):''}</span></td><td>${esc(r.mat||r.gmat)}${r.ep?' EP':''}<br><span class="mut sm">${esc(r.lc)}</span></td><td>${esc(r.heat)}<br><span class="mut sm">${esc(r.lot)}</span></td><td>${esc(r.qty)} ${esc(r.unit)}<br><span class="mut sm">재고 ${stock(r)}</span></td><td class="sm">${[...c.bad.map(x=>`<span class="bad">${esc(x)}</span>`),...c.hold.map(esc),...c.warn.map(x=>`<span class="mut">${esc(x)}</span>`)].join('<br>')}</td><td><button type="button" class="g adm" data-ed="${esc(r.id)}">수정</button></td></tr>`).join('')||`<tr><td colspan="9" class="mut">등록된 입고 자재가 없습니다. 위 양식이나 엑셀 붙여넣기로 등록하세요.</td></tr>`}
 $('r_q').oninput=rList;$('r_f').onchange=rList;
 $('r_list').onclick=e=>{const id=e.target.dataset?.ed;if(id){rFill(S.rcv.find(x=>x.id===id));$('rForm').scrollIntoView({block:'start'})}};
 $('r_all').onchange=e=>document.querySelectorAll('#r_list .sel').forEach(c=>c.checked=e.target.checked);
@@ -447,7 +452,7 @@ $('iForm').addEventListener('input',iVerd);$('iForm').addEventListener('change',
 $('iForm').addEventListener('submit',async e=>{e.preventDefault();const o=iRead();if(icheck(o).length)return;await put('iss',o);iFill(null)});
 $('i_reset').onclick=()=>iFill(null);
 function iList(){const q=$('i_q').value.toLowerCase();const rows=S.iss.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0)).filter(x=>{const r=S.rcv.find(y=>y.id===x.rid);return!q||[r?.heat,r?.lot,x.iso,x.line,x.loc,x.who].join(' ').toLowerCase().includes(q)});
- $('i_list').innerHTML=rows.map(x=>{const r=S.rcv.find(y=>y.id===x.rid)||{};return`<tr><td>${esc(x.date)}</td><td>${x.kind==='반납'?'<span class="chip">반납</span>':'불출'}</td><td>${esc(r.heat)}<br><span class="mut sm">${esc(r.lot)}</span></td><td>${esc(r.desc||r.cat)} ${esc(r.size)}<br><span class="mut sm">${esc(r.mat||r.gmat)}</span></td><td>${esc(x.qty)} ${esc(r.unit)}</td><td>${esc(x.iso)}<br><span class="mut sm">${esc(x.line)} · ${esc(x.lc)}</span></td><td>${esc(x.loc)}</td><td>${esc(x.who)}</td><td><button type="button" class="g" data-ed="${esc(x.id)}">수정</button> <button type="button" class="g adm" data-rm="${esc(x.id)}">삭제</button></td></tr>`}).join('')||'<tr><td colspan="9" class="mut">불출 내역이 없습니다.</td></tr>'}
+ $('i_list').innerHTML=rows.map(x=>{const r=S.rcv.find(y=>y.id===x.rid)||{};return`<tr><td>${esc(x.date)}</td><td>${x.kind==='반납'?'<span class="chip">반납</span>':'불출'}</td><td>${esc(r.heat)}<br><span class="mut sm">${esc(r.lot)}</span></td><td>${esc(r.desc||r.cat)} ${esc(r.size)}<br><span class="mut sm">${esc(r.mat||r.gmat)}</span></td><td>${esc(x.qty)} ${esc(r.unit)}</td><td>${esc(x.iso)}<br><span class="mut sm">${esc(x.line)} · ${esc(x.lc)}</span></td><td>${esc(x.loc)}</td><td>${esc(x.who)}</td><td><button type="button" class="g adm" data-ed="${esc(x.id)}">수정</button> <button type="button" class="g adm" data-rm="${esc(x.id)}">삭제</button></td></tr>`}).join('')||'<tr><td colspan="9" class="mut">불출 내역이 없습니다.</td></tr>'}
 $('i_q').oninput=iList;
 let rmArm={};$('i_list').onclick=e=>{const d=e.target.dataset;if(d?.ed){iFill(S.iss.find(x=>x.id===d.ed));$('iForm').scrollIntoView({block:'start'})}
  if(d?.rm){if(rmArm[d.rm]&&Date.now()-rmArm[d.rm]<4000)del('iss',d.rm);else{rmArm[d.rm]=Date.now();e.target.textContent='확인'}}};
@@ -480,7 +485,7 @@ $('xForm').addEventListener('submit',async e=>{e.preventDefault();const o=xRead(
 $('x_reset').onclick=()=>xFill(null);
 let retArm=0;$('x_ret').onclick=async()=>{const t=S.xv.filter(x=>x.st==='인수'||x.st==='보관');if(!t.length){$('x_verd').innerHTML='미설치 XV가 없습니다';return}
  if(Date.now()-retArm>4000){retArm=Date.now();$('x_ret').textContent=`${t.length}대 반납 처리 — 한 번 더 누르기`;return}retArm=0;$('x_ret').textContent='미설치 XV 전부 반납 처리';for(const x of t)await put('xv',{...x,st:'반납',rtdate:x.rtdate||today()})};
-function xList(){const q=$('x_q').value.toLowerCase();$('x_list').innerHTML=S.xv.filter(x=>!q||[x.tag,x.sn,x.iso,x.line].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.tag).localeCompare(String(b.tag))).map(x=>{const e=xcheck(x);return`<tr><td><b>${esc(x.tag)}</b></td><td>${esc(x.sn)}</td><td>${esc(x.size)}<br><span class="mut sm">${esc(x.desc)}</span></td><td><span class="chip ${x.st==='손상'||x.st==='분실'?'n':''}">${esc(x.st)}</span></td><td>${esc(x.rdate)}<br><span class="sm">${x.rchk==='ok'?'검수 완료':x.rchk==='ng'?'<span class="bad">이상</span>':'미검수'}</span></td><td>${x.body?'Body ✓':'Body -'} / ${x.act?'Act ✓':'Act -'}<br><span class="mut sm">${esc(x.idate)}</span></td><td>${esc(x.iso)}<br><span class="mut sm">${esc(x.line)}</span></td><td class="sm">${e.map(v=>`<span class="${/중복|이상|손상|분실/.test(v)?'bad':''}">${esc(v)}</span>`).join('<br>')||'정상'}</td><td><button type="button" class="g" data-ed="${esc(x.id)}">수정</button></td></tr>`}).join('')||'<tr><td colspan="9" class="mut">등록된 지급 XV가 없습니다.</td></tr>'}
+function xList(){const q=$('x_q').value.toLowerCase();$('x_list').innerHTML=S.xv.filter(x=>!q||[x.tag,x.sn,x.iso,x.line].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.tag).localeCompare(String(b.tag))).map(x=>{const e=xcheck(x);return`<tr><td><b>${esc(x.tag)}</b></td><td>${esc(x.sn)}</td><td>${esc(x.size)}<br><span class="mut sm">${esc(x.desc)}</span></td><td><span class="chip ${x.st==='손상'||x.st==='분실'?'n':''}">${esc(x.st)}</span></td><td>${esc(x.rdate)}<br><span class="sm">${x.rchk==='ok'?'검수 완료':x.rchk==='ng'?'<span class="bad">이상</span>':'미검수'}</span></td><td>${x.body?'Body ✓':'Body -'} / ${x.act?'Act ✓':'Act -'}<br><span class="mut sm">${esc(x.idate)}</span></td><td>${esc(x.iso)}<br><span class="mut sm">${esc(x.line)}</span></td><td class="sm">${e.map(v=>`<span class="${/중복|이상|손상|분실/.test(v)?'bad':''}">${esc(v)}</span>`).join('<br>')||'정상'}</td><td><button type="button" class="g adm" data-ed="${esc(x.id)}">수정</button></td></tr>`}).join('')||'<tr><td colspan="9" class="mut">등록된 지급 XV가 없습니다.</td></tr>'}
 $('x_q').oninput=xList;$('x_list').onclick=e=>{const id=e.target.dataset?.ed;if(id){xFill(S.xv.find(x=>x.id===id));$('xForm').scrollIntoView({block:'start'})}};
 
 /* standards */
@@ -518,7 +523,7 @@ function dash(){const C=S.rcv.map(r=>({r,c:chk(r)}));const cnt=s=>C.filter(x=>x.
   xbad=S.xv.filter(x=>xcheck(x).length).length;
  const acts=[];C.forEach(({r,c})=>{if(c.st!=='합격')acts.push(['rcv',`${c.st} · ${rLabel(r)}: ${[...c.bad,...c.hold].join(' / ')}`,c.st==='불합격']);else if(c.warn.length)acts.push(['stock',`${rLabel(r)}: ${c.warn.join(' / ')}`,false])});
  S.xv.forEach(x=>{const e=xcheck(x);if(e.length)acts.push(['xv',`XV ${x.tag||'(Tag 없음)'}: ${e.join(' / ')}`,/손상|분실|중복|이상/.test(e.join())])});
- S.req.filter(q=>q.st==='대기').forEach(q=>acts.push(['req',`불출 신청 대기 · ${q.no} ${q.by}: ${(q.items||[]).map(i=>i.label+' '+i.qty).join(', ')}`,false]));
+ S.req.filter(q=>q.st==='대기').forEach(q=>acts.push(['req',`${q.kind||'불출'} 신청 대기 · ${q.no} ${q.by}: ${(q.items||[]).map(i=>i.label+' '+i.qty).join(', ')}`,false]));
  acts.sort((a,b)=>b[2]-a[2]);$('kBig').textContent=acts.length;
  $('kp').innerHTML=[['입고 Lot',S.rcv.length],['합격',cnt('합격')],['보류',cnt('보류')],['불합격',cnt('불합격')],['재고 Lot',S.rcv.filter(r=>stock(r)>0).length],['불출 건',S.iss.filter(x=>x.kind!=='반납').length],['XV 설치',xin+' / '+S.xv.length],['XV 손망실',xl]].map(([k,v])=>`<div><b>${esc(v)}</b><span class="sm mut">${k}</span></div>`).join('');
  const row=(n,t,v,b)=>`<div class="clause"><span>${n}</span><span>${t}</span><span class="${b?'bad':''}">${v}</span></div>`;
@@ -531,27 +536,35 @@ function dash(){const C=S.rcv.map(r=>({r,c:chk(r)}));const cnt=s=>C.filter(x=>x.
 /* request */
 const keyOf=r=>[r.cat,r.desc||'',r.size||'',r.mat||r.gmat||'',r.ep?'EP':''].join('|');
 const labelOf=r=>`${r.desc||r.cat} ${r.size||''} · ${r.mat||r.gmat||''}${r.ep?' EP':''}`;
-let CART=[],SELQ={},QMSG='';
+let CART=[],SELQ={},QMSG='';const qk=()=>$('q_kind').value;
+const netOut=r=>{const m=moves(r.id);return +(m.o-m.b).toFixed(3)};
+function retCat(){const p={};S.req.filter(q=>q.st==='대기'&&q.kind==='반납').forEach(q=>(q.items||[]).forEach(i=>p[i.rid]=(p[i.rid]||0)+(+i.qty||0)));
+ return S.rcv.filter(r=>netOut(r)>0).map(r=>({k:'L:'+r.id,rid:r.id,label:labelOf(r)+' · Heat '+(r.heat||r.lot||'-'),unit:r.unit||'',s:netOut(r),p:p[r.id]||0,a:+(netOut(r)-(p[r.id]||0)).toFixed(3),mine:S.iss.some(x=>x.rid===r.id&&x.kind!=='반납'&&x.who===SET.name)})).sort((a,b)=>b.mine-a.mine||a.label.localeCompare(b.label,'ko',{numeric:true}))}
+const curCat=()=>qk()==='반납'?retCat():catalog();
 function catalog(exReq){const m={};S.rcv.forEach(r=>{if(chk(r).st!=='합격')return;const s=stock(r);if(s<=0)return;const k=keyOf(r);const o=m[k]||(m[k]={k,label:labelOf(r),unit:r.unit||'',s:0});o.s=+(o.s+s).toFixed(3)});
- const p={};S.req.filter(q=>q.st==='대기'&&q.id!==exReq).forEach(q=>(q.items||[]).forEach(i=>p[i.key]=(p[i.key]||0)+(+i.qty||0)));
+ const p={};S.req.filter(q=>q.st==='대기'&&q.kind!=='반납'&&q.id!==exReq).forEach(q=>(q.items||[]).forEach(i=>p[i.key]=(p[i.key]||0)+(+i.qty||0)));
  return Object.values(m).map(o=>({...o,p:p[o.k]||0,a:+(o.s-(p[o.k]||0)).toFixed(3)})).sort((a,b)=>a.label.localeCompare(b.label,'ko',{numeric:true}))}
-function qCat(){const q=$('q_s').value.toLowerCase(),C=catalog().filter(o=>!q||o.label.toLowerCase().includes(q));
- $('q_cat').innerHTML=C.slice(0,80).map(o=>`<div class="cat"><div><b>${esc(o.label)}</b><br><span class="sm mut">가용 ${o.a} ${esc(o.unit)}${o.p?` (대기 신청 ${o.p})`:''}</span></div><input inputmode="decimal" data-qk="${esc(o.k)}" placeholder="수량" aria-label="수량"><button type="button" class="g" data-add="${esc(o.k)}" ${o.a>0?'':'disabled'}>담기</button></div>`).join('')||'<p class="mut">신청 가능한 재고가 없습니다.</p>'}
+function qCat(){const R=qk()==='반납';$('q_help').textContent=R?'현장에 불출된 자재를 Heat별로 반납 신청합니다. 반납 가능 수량 = 불출량 − 반납량 − 대기 중인 반납 신청.':'입고검사 합격 자재 중 재고가 있는 것만 신청할 수 있습니다. 가용 수량 = 재고 − 다른 대기 신청 수량.';$('q_pick').textContent=R?'반납할 자재 고르기 (Heat별)':'재고에서 자재 고르기';
+ const q=$('q_s').value.toLowerCase(),C=curCat().filter(o=>!q||o.label.toLowerCase().includes(q));
+ $('q_cat').innerHTML=C.slice(0,80).map(o=>`<div class="cat"><div><b>${esc(o.label)}</b>${o.mine?' <span class="chip">내 불출</span>':''}<br><span class="sm mut">${R?'반납 가능':'가용'} ${o.a} ${esc(o.unit)}${o.p?` (대기 신청 ${o.p})`:''}</span></div><input inputmode="decimal" data-qk="${esc(o.k)}" placeholder="수량" aria-label="수량"><button type="button" class="g" data-add="${esc(o.k)}" ${o.a>0?'':'disabled'}>담기</button></div>`).join('')||(R?'<p class="mut">반납할 수 있는 불출 자재가 없습니다.</p>':'<p class="mut">신청 가능한 재고가 없습니다.</p>')}
 function qCart(){$('q_cnt').textContent=CART.length?CART.length+'개 품목':'';
  $('q_cart').innerHTML=CART.map((c,i)=>`<div class="cat"><div><b>${esc(c.label)}</b></div><span>${esc(c.qty)} ${esc(c.unit)}</span><button type="button" class="g" data-rmc="${i}">빼기</button></div>`).join('')||'<p class="mut sm">위 목록에서 수량을 넣고 담기를 누르세요.</p>';
  if(!CART.length&&QMSG){$('q_verd').innerHTML=QMSG;$('q_send').disabled=true;return}
  const e=qErr();$('q_verd').innerHTML=e.length?e.map(x=>`<div>${esc(x)}</div>`).join(''):'<b>신청 가능</b>';$('q_send').disabled=!!e.length}
-function qErr(){const e=[];if(!CART.length)e.push('신청할 자재를 담으세요');if(!$('q_iso').value.trim()&&!$('q_loc').value.trim())e.push('ISO 도면번호 또는 설치위치를 입력하세요');
- const C=Object.fromEntries(catalog().map(o=>[o.k,o]));CART.forEach(c=>{const o=C[c.key];if(!o)e.push(`${c.label}: 재고 없음`);else if(+c.qty>o.a)e.push(`${c.label}: 가용 ${o.a} 초과`)});return e}
+function qErr(){const e=[];if(!CART.length)e.push('신청할 자재를 담으세요');if(qk()!=='반납'&&!$('q_iso').value.trim()&&!$('q_loc').value.trim())e.push('ISO 도면번호 또는 설치위치를 입력하세요');
+ const C=Object.fromEntries(curCat().map(o=>[o.k,o]));CART.forEach(c=>{const o=C[c.key];if(!o)e.push(`${c.label}: ${qk()==='반납'?'반납 대상 아님':'재고 없음'}`);else if(+c.qty>o.a)e.push(`${c.label}: ${qk()==='반납'?'반납 가능':'가용'} ${o.a} 초과`)});return e}
+$('q_kind').onchange=()=>{CART=[];QMSG='';qCat();qCart()};
 $('q_s').oninput=qCat;['q_iso','q_loc'].forEach(i=>$(i).addEventListener('input',qCart));
 $('q_cat').onclick=e=>{const k=e.target.dataset?.add;if(!k)return;const inp=[...$('q_cat').querySelectorAll('[data-qk]')].find(x=>x.dataset.qk===k);const v=+(inp?.value||0);if(!(v>0)){inp?.focus();return}
- const o=catalog().find(x=>x.k===k);const ex=CART.find(c=>c.key===k);QMSG='';if(ex)ex.qty=String(+ex.qty+v);else CART.push({key:k,label:o.label,qty:String(v),unit:o.unit});inp.value='';qCart()};
+ const o=curCat().find(x=>x.k===k);const ex=CART.find(c=>c.key===k);QMSG='';if(ex)ex.qty=String(+ex.qty+v);else CART.push({key:k,label:o.label,qty:String(v),unit:o.unit,...(o.rid?{rid:o.rid}:{})});inp.value='';qCart()};
 $('q_cart').onclick=e=>{const i=e.target.dataset?.rmc;if(i!=null){CART.splice(+i,1);qCart()}};
 $('q_clear').onclick=()=>{CART=[];qCart()};
 $('q_send').onclick=async()=>{if(qErr().length)return qCart();const pre='R'+today().slice(2).replace(/-/g,'');const n=S.req.filter(x=>String(x.no||'').startsWith(pre)).length+1;
- const o={id:uid(),no:pre+'-'+String(n).padStart(3,'0'),at:Date.now(),by:SET.name||'',org:SET.org||'',iso:$('q_iso').value.trim(),line:$('q_line').value.trim(),loc:$('q_loc').value.trim(),lc:$('q_lc').value,need:$('q_need').value,note:$('q_note').value.trim(),items:CART.map(c=>({...c})),st:'대기'};
- await put('req',o);CART=[];['q_iso','q_line','q_loc','q_note'].forEach(i=>$(i).value='');QMSG=`<b>${esc(o.no)} 신청했습니다.</b> 처리되면 아래 현황에 표시됩니다.`;qCart()};
+ const o={id:uid(),no:pre+'-'+String(n).padStart(3,'0'),at:Date.now(),by:SET.name||'',org:SET.org||'',iso:$('q_iso').value.trim(),line:$('q_line').value.trim(),loc:$('q_loc').value.trim(),lc:$('q_lc').value,need:$('q_need').value,note:$('q_note').value.trim(),kind:qk(),items:CART.map(c=>({...c})),st:'대기'};
+ await put('req',o);CART=[];['q_iso','q_line','q_loc','q_note'].forEach(i=>$(i).value='');QMSG=`<b>${esc(o.no)} ${esc(o.kind)} 신청했습니다.</b> 처리되면 아래 현황에 표시됩니다.`;qCart()};
 function alloc(q){const out=[],err=[],used={};
+ if(q.kind==='반납'){(q.items||[]).forEach((it,ix)=>out.push({id:uid(),date:today(),kind:'반납',rid:it.rid,qty:String(it.qty),lc:'',iso:q.iso,line:q.line,loc:q.loc,who:q.by,note:'반납신청 '+(q.no||''),req:q.id,ix}));
+  const tot={};out.forEach(o=>{tot[o.rid]=(tot[o.rid]||0)+(+o.qty);const r=S.rcv.find(y=>y.id===o.rid);if(!r)err.push('자재 기록을 찾을 수 없습니다');else if(tot[o.rid]>netOut(r))err.push(`${labelOf(r)} Heat ${r.heat||r.lot}: 반납 수량이 순불출량(${netOut(r)})보다 큽니다`)});return{out,err:[...new Set(err)]}}
  (q.items||[]).forEach((it,ix)=>{const pick=(SELQ[q.id]||{})[ix]||'auto';let need=+it.qty||0;
   let lots=S.rcv.filter(r=>keyOf(r)===it.key&&chk(r).st==='합격').map(r=>({r,s:+(stock(r)-(used[r.id]||0)).toFixed(3)})).filter(x=>x.s>0).sort((a,b)=>String(a.r.date).localeCompare(String(b.r.date))||(a.r.at||0)-(b.r.at||0));
   if(pick!=='auto')lots=lots.filter(x=>x.r.id===pick);
@@ -559,17 +572,17 @@ function alloc(q){const out=[],err=[],used={};
    out.push({id:uid(),date:today(),kind:'불출',rid:x.r.id,qty:String(t),lc:q.lc||x.r.lc,iso:q.iso,line:q.line,loc:q.loc,who:q.by,note:'불출신청 '+(q.no||''),req:q.id,ix})}
   if(need>0)err.push(`${it.label}: 재고 부족 ${need} ${it.unit||''}`)});
  out.forEach(o=>icheck(o).forEach(e=>{if(!/재고 부족/.test(e))err.push(e)}));return{out,err:[...new Set(err)]}}
-const rqHead=q=>`<h4>${esc(q.no)} · ${esc(q.by)}${q.org?' ('+esc(q.org)+')':''} <span class="chip ${q.st==='반려'?'n':q.st==='대기'?'h':''}">${esc(q.st)}</span></h4><p class="sm mut" style="margin:0">신청 ${esc(new Date(q.at).toLocaleString('ko-KR'))}${q.need?' · 필요일 '+esc(q.need):''} · ISO ${esc(q.iso||'-')} · Line ${esc(q.line||'-')} · ${esc(q.loc||'')}${q.lc?' · LC '+esc(q.lc):''}${q.note?'<br>비고: '+esc(q.note):''}</p>`;
+const rqHead=q=>`<h4>${esc(q.kind||'불출')} ${esc(q.no)} · ${esc(q.by)}${q.org?' ('+esc(q.org)+')':''} <span class="chip ${q.st==='반려'?'n':q.st==='대기'?'h':''}">${esc(q.st)}</span></h4><p class="sm mut" style="margin:0">신청 ${esc(new Date(q.at).toLocaleString('ko-KR'))}${q.need?' · 필요일 '+esc(q.need):''} · ISO ${esc(q.iso||'-')} · Line ${esc(q.line||'-')} · ${esc(q.loc||'')}${q.lc?' · LC '+esc(q.lc):''}${q.note?'<br>비고: '+esc(q.note):''}</p>`;
 function qLists(){const pend=S.req.filter(q=>q.st==='대기').sort((a,b)=>(a.at||0)-(b.at||0));
  $('q_pend').innerHTML=pend.map(q=>{const A=alloc(q);return`<div class="rq">${rqHead(q)}<ul>${(q.items||[]).map((it,ix)=>{const lots=S.rcv.filter(r=>keyOf(r)===it.key&&chk(r).st==='합격'&&stock(r)>0);const got=A.out.filter(o=>o.ix===ix).map(o=>{const r=S.rcv.find(y=>y.id===o.rid)||{};return `${r.heat||r.lot} × ${o.qty}`}).join(', ');
-   return`<li><b>${esc(it.label)}</b> ${esc(it.qty)} ${esc(it.unit)}<br><select data-q="${esc(q.id)}" data-ix="${ix}" aria-label="Heat 배정"><option value="auto">자동 배정 (선입선출)</option>${lots.map(r=>`<option value="${esc(r.id)}" ${((SELQ[q.id]||{})[ix])===r.id?'selected':''}>${esc(r.heat||r.lot)} · 재고 ${stock(r)} · ${esc(r.date)}</option>`).join('')}</select> <span class="sm">→ ${esc(got||'배정 불가')}</span></li>`}).join('')}</ul>
-  ${A.err.length?`<div class="bad sm">${A.err.map(esc).join('<br>')}</div>`:''}<div class="row"><button type="button" data-go="${esc(q.id)}" ${A.err.length?'disabled':''}>불출 처리</button><input id="rj_${esc(q.id)}" placeholder="반려 사유" style="max-width:220px"><button type="button" class="g" data-rj="${esc(q.id)}">반려</button></div></div>`}).join('')||'<p class="mut">처리 대기 중인 신청이 없습니다.</p>';
+   if(q.kind==='반납')return`<li><b>${esc(it.label)}</b> 반납 ${esc(it.qty)} ${esc(it.unit)}</li>`;return`<li><b>${esc(it.label)}</b> ${esc(it.qty)} ${esc(it.unit)}<br><select class="adm" data-q="${esc(q.id)}" data-ix="${ix}" aria-label="Heat 배정"><option value="auto">자동 배정 (선입선출)</option>${lots.map(r=>`<option value="${esc(r.id)}" ${((SELQ[q.id]||{})[ix])===r.id?'selected':''}>${esc(r.heat||r.lot)} · 재고 ${stock(r)} · ${esc(r.date)}</option>`).join('')}</select> <span class="sm">→ ${esc(got||'배정 불가')}</span></li>`}).join('')}</ul>
+  ${A.err.length?`<div class="bad sm">${A.err.map(esc).join('<br>')}</div>`:''}<div class="row adm"><button type="button" data-go="${esc(q.id)}" ${A.err.length?'disabled':''}>${q.kind==='반납'?'반납 처리':'불출 처리'}</button><input id="rj_${esc(q.id)}" placeholder="반려 사유" style="max-width:220px"><button type="button" class="g" data-rj="${esc(q.id)}">반려</button></div></div>`}).join('')||'<p class="mut">처리 대기 중인 신청이 없습니다.</p>';
  const mine=S.req.filter(q=>role==='worker'?q.by===SET.name:q.st!=='대기').sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,60);
  $('q_mine').innerHTML=mine.map(q=>{const is=(q.done?.iss||[]).map(id=>S.iss.find(x=>x.id===id)).filter(Boolean);
-  return`<div class="rq">${rqHead(q)}<ul>${(q.items||[]).map(it=>`<li>${esc(it.label)} ${esc(it.qty)} ${esc(it.unit)}</li>`).join('')}</ul>${is.length?`<p class="sm">불출 Heat: ${is.map(x=>{const r=S.rcv.find(y=>y.id===x.rid)||{};return esc((r.heat||r.lot)+' × '+x.qty)}).join(', ')}${q.done?.by?' · 처리 '+esc(q.done.by):''}</p>`:''}${q.st==='반려'?`<p class="sm bad">반려: ${esc(q.rej||'')}</p>`:''}${q.st==='대기'&&q.by===SET.name?`<button type="button" class="g" data-cx="${esc(q.id)}">신청 취소</button>`:''}</div>`}).join('')||'<p class="mut">신청 내역이 없습니다.</p>'}
+  return`<div class="rq">${rqHead(q)}<ul>${(q.items||[]).map(it=>`<li>${esc(it.label)} ${esc(it.qty)} ${esc(it.unit)}</li>`).join('')}</ul>${is.length?`<p class="sm">${q.kind==='반납'?'반납':'불출'} Heat: ${is.map(x=>{const r=S.rcv.find(y=>y.id===x.rid)||{};return esc((r.heat||r.lot)+' × '+x.qty)}).join(', ')}${q.done?.by?' · 처리 '+esc(q.done.by):''}</p>`:''}${q.st==='반려'?`<p class="sm bad">반려: ${esc(q.rej||'')}</p>`:''}${q.st==='대기'&&q.by===SET.name?`<button type="button" class="g" data-cx="${esc(q.id)}">신청 취소</button>`:''}</div>`}).join('')||'<p class="mut">신청 내역이 없습니다.</p>'}
 $('q_pend').addEventListener('change',e=>{const s=e.target.closest('select[data-q]');if(!s)return;(SELQ[s.dataset.q]=SELQ[s.dataset.q]||{})[+s.dataset.ix]=s.value;qLists()});
 $('q_pend').addEventListener('click',async e=>{const d=e.target.dataset;if(d?.go){const q=S.req.find(x=>x.id===d.go);const A=alloc(q);if(A.err.length)return;e.target.disabled=true;
-  for(const o of A.out){const {ix,...rest}=o;await put('iss',rest)}await put('req',{...q,st:'불출완료',done:{at:Date.now(),by:SET.name||'',iss:A.out.map(o=>o.id)}});delete SELQ[q.id]}
+  for(const o of A.out){const {ix,...rest}=o;await put('iss',rest)}await put('req',{...q,st:q.kind==='반납'?'반납완료':'불출완료',done:{at:Date.now(),by:SET.name||'',iss:A.out.map(o=>o.id)}});delete SELQ[q.id]}
  if(d?.rj){const q=S.req.find(x=>x.id===d.rj);const why=$('rj_'+d.rj).value.trim();if(!why){$('rj_'+d.rj).focus();return}await put('req',{...q,st:'반려',rej:why,done:{at:Date.now(),by:SET.name||''}})}});
 $('q_mine').addEventListener('click',async e=>{const id=e.target.dataset?.cx;if(!id)return;const q=S.req.find(x=>x.id===id);if(q&&q.st==='대기')await put('req',{...q,st:'취소'})});
 
@@ -584,7 +597,7 @@ const SH={rcv:()=>[['판정','입고일','구분','품명','규격','재질','�
  stock:()=>[['품명','규격','재질','EP','Heat No','Lot No','판정','입고','불출','반납','재고','단위','보관구역'],...S.rcv.map(r=>{const m=moves(r.id);return[r.desc,r.size,r.mat||r.gmat,r.ep?'Y':'',r.heat,r.lot,chk(r).st,nv(r.qty)??r.qty,m.o,m.b,stock(r),r.unit,r.zone]})],
  xv:()=>[['Tag No','Serial No','Size','사양','인수일','인수검수','보관위치','상태','Body설치','Actuator설치','ISO','Line No','설치일','반납일','비고','확인사항'],...S.xv.map(x=>[x.tag,x.sn,x.size,x.desc,x.rdate,x.rchk==='ok'?'완료':x.rchk==='ng'?'이상':'',x.store,x.st,x.body?'O':'',x.act?'O':'',x.iso,x.line,x.idate,x.rtdate,x.note,xcheck(x).join(' / ')])],
  lc:()=>[['Line Class','재질','Ra max(µm)','EP','서비스','약품','운전온도','운전압력','살균','살균온도','보관구역','두께'],...S.lc.map(x=>[x.code,x.mat,x.ra,x.ep?'Y':'',x.svc,x.chem,x.top,x.pop,x.st,x.stT,x.zone,x.wall])],
- req:()=>[['신청번호','상태','신청자','소속','신청일시','필요일','ISO','Line No','설치위치','LC','품목','수량','단위','불출 Heat','처리자','반려사유'],...S.req.flatMap(q=>(q.items||[]).map(it=>[q.no,q.st,q.by,q.org,new Date(q.at).toLocaleString('ko-KR'),q.need,q.iso,q.line,q.loc,q.lc,it.label,nv(it.qty)??it.qty,it.unit,(q.done?.iss||[]).map(id=>S.iss.find(x=>x.id===id)).filter(x=>x&&S.rcv.find(r=>r.id===x.rid&&keyOf(r)===it.key)).map(x=>{const r=S.rcv.find(y=>y.id===x.rid);return (r.heat||r.lot)+'×'+x.qty}).join(', '),q.done?.by||'',q.rej||'']))],
+ req:()=>[['신청번호','구분','상태','신청자','소속','신청일시','필요일','ISO','Line No','설치위치','LC','품목','수량','단위','불출 Heat','처리자','반려사유'],...S.req.flatMap(q=>(q.items||[]).map(it=>[q.no,q.kind||'불출',q.st,q.by,q.org,new Date(q.at).toLocaleString('ko-KR'),q.need,q.iso,q.line,q.loc,q.lc,it.label,nv(it.qty)??it.qty,it.unit,(q.done?.iss||[]).map(id=>S.iss.find(x=>x.id===id)).filter(x=>x&&(it.rid?x.rid===it.rid:S.rcv.find(r=>r.id===x.rid&&keyOf(r)===it.key))).map(x=>{const r=S.rcv.find(y=>y.id===x.rid);return (r.heat||r.lot)+'×'+x.qty}).join(', '),q.done?.by||'',q.rej||'']))],
  gs:()=>[['재질','최고온도','최고압력','SIP','부적합 약품','비고'],...S.gs.map(x=>[x.name,x.tmax,x.pmax,x.sip?'Y':'N',x.bad,x.note])]};
 $('xl').onclick=async()=>{if(!window.XLSX){$('xlmsg').textContent='엑셀 모듈을 불러오지 못했습니다. 아래 복사 기능을 쓰세요.';return} const wb=XLSX.utils.book_new();[['입고·검사','rcv'],['불출·반납','iss'],['불출신청','req'],['재고','stock'],['지급XV','xv'],['LineClass','lc'],['Gasket','gs']].forEach(([n,k])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(SH[k]()),n));
  try{XLSX.writeFile(wb,'BPE_자재관리_'+today().replace(/-/g,'')+'.xlsx');$('xlmsg').textContent='다운로드했습니다'}catch(e){$('xlmsg').textContent='다운로드 실패: '+e.message}};
@@ -598,7 +611,7 @@ let rsArm=0;$('rs').onclick=async()=>{let o;try{o=JSON.parse($('bk_t').value)}ca
 function sFill(){$('s_url').value=URL_();$('s_name').value=SET.name||'';$('s_org').value=SET.org||'';$('s_code').value=''}
 $('sForm').addEventListener('submit',async e=>{e.preventDefault();const n={url:$('s_url').value.trim(),name:$('s_name').value.trim(),org:$('s_org').value.trim(),code:$('s_code').value.trim()||SET.code};
  if(!n.name){$('s_msg').textContent='이름을 입력하세요';return}const old=SET;SET=n;$('s_msg').textContent='확인 중…';
- try{const j=await call({a:'ping'});const changed=old.url&&old.url!==n.url;wr(K.s,SET);role=j.role;if(changed){COLS.forEach(c=>S[c]=[]);since=0}saveData();$('s_msg').textContent=(role==='admin'?'관리자':'현장')+' 권한으로 접속했습니다';setMode('ok');fillBy();sync(changed);location.hash=role==='worker'?'req':'dash';route()}
+ try{const j=await call({a:'ping'});const changed=old.url&&old.url!==n.url;wr(K.s,SET);role=j.role;if(changed){COLS.forEach(c=>S[c]=[]);since=0}saveData();$('s_msg').textContent=(role==='admin'?'자재 관리자':role==='worker'?'배관사':'조회 전용')+' 권한으로 접속했습니다';setMode('ok');fillBy();sync(changed);location.hash=role==='worker'?'req':'dash';route()}
  catch(e){SET=old;$('s_msg').textContent=e?.err==='code'?'접속 코드가 맞지 않습니다':e?.err==='nourl'?'서버 주소를 입력하세요':'서버에 연결할 수 없습니다'}});
 $('s_out').onclick=()=>{if(Q.length){$('s_msg').textContent=`전송 대기 ${Q.length}건이 있어 로그아웃할 수 없습니다`;return}SET={url:SET.url,name:SET.name,org:SET.org};wr(K.s,SET);role=null;COLS.forEach(c=>S[c]=[]);since=0;saveData();renderAll();setMode('');sFill();route()};
 $('s_full').onclick=()=>sync(true);
