@@ -89,6 +89,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .f label{display:grid;gap:3px;font-size:13px;color:var(--mut);font-weight:600}
 .ck{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0}.ck label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
 .ck input{width:22px;height:22px;min-height:0}
+.f label select+input{margin-top:6px}details.more{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}details.more summary{cursor:pointer;font-weight:700;min-height:28px}
 fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}legend{font-weight:700;padding:0 6px}
 .verd{padding:12px 14px;border-radius:8px;background:var(--pan);margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
@@ -99,25 +100,26 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <div class="adm"><h2 id="rTitle">입고 등록</h2>
 <form id="rForm">
 <div class="f">
-<label>입고일<input type="date" id="r_date"></label>
 <label>구분<select id="r_cat"><option>Tube</option><option>Fitting</option><option>Valve</option><option>Gasket</option><option>Seal</option><option>기타 접액부품</option></select></label>
-<label>품명<input id="r_desc" placeholder="90° Elbow"></label>
-<label>규격(Size)<input id="r_size" placeholder='1-1/2"'></label>
-<label>Ident Code<input id="r_ident" placeholder="TB01-000123" autocapitalize="characters"></label>
+<label>품명<select id="r_descSel"></select><input id="r_desc" placeholder="품명 입력"></label>
+<label>규격<select id="r_sizeSel"></select><input id="r_size" placeholder='규격 직접 입력 (예: 1-1/2" x 1")'></label>
 <label>Line Class<select id="r_lc"></select></label>
-<label>재질<input id="r_mat" placeholder="316L"></label>
-<label>두께 (mm)<input id="r_wall" inputmode="decimal"></label>
-<label>표면조도 Ra (µm)<input id="r_ra" inputmode="decimal"></label>
-<label>Gasket·Seal 재질<select id="r_gmat"></select></label>
-<label>Heat No.<input id="r_heat"></label>
-<label>Lot No.<input id="r_lot"></label>
+<label>재질<select id="r_matSel"></select><input id="r_mat" placeholder="재질 직접 입력"></label>
+<label><span id="r_heatT">Heat No.</span><input id="r_heat" autocapitalize="characters"></label>
 <label>수량<input id="r_qty" inputmode="decimal"></label>
 <label>단위<select id="r_unit"><option>EA</option><option>M</option><option>SET</option><option>본</option></select></label>
-<label>공급사<input id="r_vendor"></label>
-<label>보관구역<input id="r_zone" placeholder="A-316L"></label>
+<label>보관구역<input id="r_zone" list="dl_zone" placeholder="A-316L"></label>
 <label>검사자<input id="r_by"></label>
 </div>
-<div class="ck"><label><input type="checkbox" id="r_ep"> EP (전해연마) 적용품</label></div>
+<datalist id="dl_zone"></datalist>
+<details class="more"><summary>추가 정보 (선택) · Ident Code · Lot No. · 공급사 · 입고일</summary>
+<p class="sm mut">Ident Code를 넣으면 작업일보 앱의 Heat 선택 목록에 연결됩니다. 입고일을 비워 두면 오늘 날짜로 저장됩니다.</p>
+<div class="f">
+<label>Ident Code<input id="r_ident" placeholder="TB01-000123" autocapitalize="characters"></label>
+<label>Lot No.<input id="r_lot"></label>
+<label>공급사<input id="r_vendor"></label>
+<label>입고일<input type="date" id="r_date"></label>
+</div></details>
 <fieldset><legend>제출 증빙 (조항 2)</legend><div class="ck">
 <label><input type="checkbox" id="r_d_apv"> 자재승인서</label><label><input type="checkbox" id="r_d_mtc"> MTC (Gasket은 CoC)</label><label><input type="checkbox" id="r_d_ra"> 표면조도 성적서</label><label><input type="checkbox" id="r_d_ep"> EP 증빙</label></div></fieldset>
 <fieldset><legend>입고검사 (조항 2)</legend><div class="f">
@@ -131,9 +133,10 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <div class="row"><button type="submit" id="r_save">입고 저장</button><button type="button" class="g" id="r_reset">새로 작성</button></div>
 </form>
 
-<h3>엑셀에서 붙여넣어 일괄 입고</h3>
-<p class="sm mut">엑셀에서 아래 순서의 열을 복사해 붙여넣으세요 (제목행은 자동 제외). 증빙·검사는 등록 후 목록에서 일괄 체크합니다.<br>입고일 · 구분 · 품명 · 규격 · 재질 · 두께 · Ra · EP(Y/N) · Line Class · Heat No · Lot No · 수량 · 단위 · 공급사 · 보관구역 · Gasket재질 · Ident Code</p>
-<p class="sm mut">Ident Code를 넣으면 작업일보 앱의 용접 자재 Heat 선택 목록에 합격 Heat만 나타납니다.</p>
+<h3>엑셀 양식으로 일괄 입고</h3>
+<p class="sm mut">① 양식을 받아 엑셀에서 작성합니다 (구분·품명·규격·Line Class·재질·단위·보관구역은 칸을 누르면 목록에서 고를 수 있습니다). ② 작성한 줄을 복사해 아래 칸에 붙여넣거나 파일을 불러옵니다. ③ "입고 등록"을 누릅니다. 증빙·검사는 등록 후 목록에서 일괄 체크합니다.</p>
+<div class="row"><button type="button" class="g" id="r_tpl">엑셀 양식 받기</button><label class="g" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;font-weight:700;cursor:pointer">작성한 엑셀 파일 불러오기<input type="file" id="r_file" accept=".xlsx,.xls,.csv" style="display:none"></label><span id="r_tmsg" class="sm mut"></span></div>
+<p class="sm mut">양식 열 순서: 구분* · 품명* · 규격* · Line Class* · 재질 · Heat No.* · 수량* · 단위 · 보관구역 · 검사자 · Ident Code · Lot No. · 공급사 · 입고일 (*필수). 예전 17열 형식(입고일로 시작)도 그대로 받습니다.</p>
 <textarea id="r_paste" placeholder="여기에 붙여넣기"></textarea>
 <div class="row"><button type="button" id="r_import">붙여넣은 내용 입고 등록</button><span id="r_pmsg" class="sm mut"></span></div>
 </div>
@@ -367,7 +370,7 @@ function chk(r){const bad=[],hold=[],warn=[],L=lcOf(r.lc),d=r.d||{},ins=r.i||{};
  if(soft(r.cat)){const G=gsOf(r.gmat);if(!G)hold.push('Gasket·Seal 재질 기준 미등록');else if(L)bad.push(...gfit(G,L));
   if(!r.lot)hold.push('Lot No. 미기재');const m=[];if(!d.apv)m.push('자재승인서');if(!d.mtc)m.push('CoC/성적서');if(m.length)hold.push('증빙 누락: '+m.join(', '));}
  else{if(L){if(!r.mat)hold.push('재질 미입력');else if(matN(r.mat)!==matN(L.mat))bad.push(`재질 불일치 (${r.mat} ≠ ${L.mat})`);
-   if(nv(r.ra)==null)hold.push('표면조도 미입력');else if(nv(L.ra)!=null&&+r.ra>+L.ra)bad.push(`조도 초과 (Ra ${r.ra} > ${L.ra} µm)`);
+   if(nv(r.ra)!=null&&nv(L.ra)!=null&&+r.ra>+L.ra)bad.push(`조도 초과 (Ra ${r.ra} > ${L.ra} µm)`);
    if(L.ep&&!r.ep)bad.push('EP 미적용 (Line Class EP 요구)');
    if(r.cat==='Tube'||r.cat==='Fitting'){const w=wallMap(L.wall)[sizeN(r.size)];if(w!=null){if(nv(r.wall)==null)hold.push('두께 미입력');else if(Math.abs(+r.wall-w)>0.05)bad.push(`두께 불일치 (${r.wall} ≠ ${w} mm)`)}}}
   if(!r.heat)hold.push('Heat No. 미기재');
@@ -403,29 +406,95 @@ const chip=s=>`<span class="chip ${s==='불합격'?'n':s==='보류'?'h':''}">${e
 const rLabel=r=>`${r.heat||r.lot||'-'} · ${r.desc||r.cat} ${r.size||''} ${r.mat||r.gmat||''}`;
 
 /* ---- forms ---- */
-const RF=['date','cat','desc','size','ident','lc','mat','wall','ra','gmat','heat','lot','qty','unit','vendor','zone','by','note'];
+const RF=['date','cat','desc','size','ident','lc','mat','heat','lot','qty','unit','vendor','zone','by','note'];
 let rEdit=null,iEdit=null,xEdit=null,lEdit=null,gEdit=null;
-function rRead(){const o={id:rEdit||uid()};RF.forEach(k=>o[k]=$('r_'+k).value.trim());o.ep=$('r_ep').checked;
- o.d={apv:$('r_d_apv').checked,mtc:$('r_d_mtc').checked,ra:$('r_d_ra').checked,ep:$('r_d_ep').checked};o.i={};INSP.forEach(([k])=>o.i[k]=$('r_i_'+k).value);
- const old=S.rcv.find(x=>x.id===o.id);if(old)o.at=old.at;return o}
-function rFill(r){RF.forEach(k=>$('r_'+k).value=r?.[k]??'');$('r_ep').checked=!!r?.ep;['apv','mtc','ra','ep'].forEach(k=>$('r_d_'+k).checked=!!r?.d?.[k]);INSP.forEach(([k])=>$('r_i_'+k).value=r?.i?.[k]||'');
- if(!r){$('r_date').value=today();$('r_unit').value='EA';$('r_cat').value='Tube';$('r_by').value=SET.name||''}rEdit=r?.id||null;$('rTitle').textContent=r?'입고 수정':'입고 등록';$('r_save').textContent=r?'수정 저장':'입고 저장';rVerd()}
-function rVerd(){const o=rRead(),c=chk(o),L=lcOf(o.lc);const sf=soft(o.cat);$('r_gmat').closest('label').style.display=sf?'':'none';['wall','ra','heat'].forEach(k=>$('r_'+k).closest('label').style.display=sf?'none':'');
- if(L&&!o.mat&&!sf)$('r_mat').placeholder=L.mat;
- $('r_verd').innerHTML=`<b>자동 판정 ${chip(c.st)}</b>${L?` <span class="sm mut">기준 ${esc(L.code)}: ${esc(L.mat)} · Ra ≤ ${esc(L.ra)} µm${L.ep?' · EP':''}${L.zone?' · 보관 '+esc(L.zone):''}</span>`:''}`+
+const FIT=['90° Elbow','45° Elbow','180° Return Bend','Equal Tee','Reducing Tee','Short Outlet Tee','Instrument Tee','Cross','Concentric Reducer','Eccentric Reducer','Ferrule','Blind Ferrule','End Cap','Clamp','Union'];
+const SZ_BPE=[['1/4"','6.35'],['3/8"','9.53'],['1/2"','12.70'],['3/4"','19.05'],['1"','25.40'],['1-1/2"','38.10'],['2"','50.80'],['2-1/2"','63.50'],['3"','76.20'],['4"','101.60'],['6"','152.40']];
+const SZ_KS=[['8A','13.8'],['10A','17.3'],['15A','21.7'],['20A','27.2'],['25A','34.0'],['32A','42.7'],['40A','48.6'],['50A','60.5'],['65A','76.3'],['80A','89.1'],['100A','114.3'],['125A','139.8'],['150A','165.2'],['200A','216.3']];
+const METALS=['316L','304L','316','304'];
+const X='__x',opt=(v,l)=>`<option value="${esc(v)}">${esc(l??v)}</option>`;
+$('r_sizeSel').innerHTML=opt('','선택')+`<optgroup label="ASME BPE (Tube OD)">${SZ_BPE.map(([v,d])=>opt(v,`BPE ${v} (${d})`)).join('')}</optgroup><optgroup label="KS (STS 배관 KS D 3576)">${SZ_KS.map(([v,d])=>opt(v,`KS ${v} (${d})`)).join('')}</optgroup>`+opt(X,'직접 입력 (리듀서 등)');
+function matList(){return soft($('r_cat').value)?S.gs.map(g=>g.name):[...new Set([...METALS,...S.lc.map(l=>l.mat).filter(Boolean)])]}
+function rOpts(){const fill=(id,list)=>{const s=$(id),v=s.value;s.innerHTML=opt('','선택')+list.map(x=>opt(x)).join('')+opt(X,'직접 입력');if([...s.options].some(o=>o.value===v))s.value=v};
+ fill('r_descSel',FIT);fill('r_matSel',matList());
+ $('dl_zone').innerHTML=[...new Set([...S.lc.map(l=>l.zone),...S.rcv.map(r=>r.zone)].filter(Boolean))].map(z=>opt(z)).join('');rShow()}
+function rShow(){const fit=$('r_cat').value==='Fitting';$('r_descSel').style.display=fit?'':'none';$('r_desc').style.display=!fit||$('r_descSel').value===X?'':'none';
+ $('r_size').style.display=$('r_sizeSel').value===X?'':'none';$('r_mat').style.display=$('r_matSel').value===X?'':'none';
+ $('r_heatT').textContent=soft($('r_cat').value)?'Heat / Lot No.':'Heat No.'}
+const selVal=(s,i)=>$(s).value===X?$(i).value.trim():$(s).value;
+function setSel(s,i,v){v=v||'';const has=[...$(s).options].some(o=>o.value===v&&v!==X);$(s).value=v?(has?v:X):'';$(i).value=has?'':v}
+$('r_cat').addEventListener('change',()=>{$('r_matSel').value='';rOpts()});
+['r_descSel','r_sizeSel','r_matSel'].forEach(id=>$(id).addEventListener('change',rShow));
+$('r_lc').addEventListener('change',()=>{const L=lcOf($('r_lc').value);if(!L)return;if(!soft($('r_cat').value)&&!$('r_matSel').value)setSel('r_matSel','r_mat',L.mat);if(!$('r_zone').value&&L.zone)$('r_zone').value=L.zone;rShow();rVerd()});
+function rRead(){const old=rEdit?S.rcv.find(x=>x.id===rEdit):null;const o={...(old||{}),id:rEdit||uid()};const cat=$('r_cat').value;o.cat=cat;
+ o.desc=cat==='Fitting'?selVal('r_descSel','r_desc'):$('r_desc').value.trim();o.size=selVal('r_sizeSel','r_size');o.lc=$('r_lc').value;
+ const m=selVal('r_matSel','r_mat');if(soft(cat)){o.gmat=m;o.mat=''}else{o.mat=m;o.gmat=''}
+ ['heat','qty','unit','zone','by','note','ident','lot','vendor','date'].forEach(k=>o[k]=$('r_'+k).value.trim());
+ if(soft(cat)&&!o.lot)o.lot=o.heat;if(!o.date)o.date=old?.date||today();
+ const L=lcOf(o.lc);if(L)o.ep=!!L.ep;
+ if(!soft(cat)&&L){const w=wallMap(L.wall)[sizeN(o.size)];if(w!=null&&nv(o.wall)==null)o.wall=String(w)}
+ o.d={apv:$('r_d_apv').checked,mtc:$('r_d_mtc').checked,ra:$('r_d_ra').checked,ep:$('r_d_ep').checked};o.i={};INSP.forEach(([k])=>o.i[k]=$('r_i_'+k).value);return o}
+function rFill(r){rEdit=r?.id||null;['heat','qty','unit','zone','by','note','ident','lot','vendor','date','lc'].forEach(k=>$('r_'+k).value=r?.[k]??'');
+ $('r_cat').value=r?.cat||'Tube';rOpts();
+ if((r?.cat||'Tube')==='Fitting'){setSel('r_descSel','r_desc',r?.desc);}else{$('r_descSel').value='';$('r_desc').value=r?.desc||''}
+ setSel('r_sizeSel','r_size',r?.size);setSel('r_matSel','r_mat',soft(r?.cat)?r?.gmat:r?.mat);
+ ['apv','mtc','ra','ep'].forEach(k=>$('r_d_'+k).checked=!!r?.d?.[k]);INSP.forEach(([k])=>$('r_i_'+k).value=r?.i?.[k]||'');
+ if(!r){$('r_unit').value='EA';$('r_by').value=SET.name||''}$('rTitle').textContent=r?'입고 수정':'입고 등록';$('r_save').textContent=r?'수정 저장':'입고 저장';rShow();rVerd()}
+function rVerd(){const o=rRead(),c=chk(o),L=lcOf(o.lc);
+ $('r_verd').innerHTML=`<b>자동 판정 ${chip(c.st)}</b>${L?` <span class="sm mut">기준 ${esc(L.code)}: ${esc(L.mat)} · Ra ≤ ${esc(L.ra)} µm${L.ep?' · EP':''}${L.zone?' · 보관 '+esc(L.zone):''}${o.wall?' · 두께 '+esc(o.wall)+' mm':''}</span>`:''}`+
  [...c.bad.map(x=>`<div class="bad">${esc(x)}</div>`),...c.hold.map(x=>`<div>${esc(x)}</div>`),...c.warn.map(x=>`<div class="mut">주의: ${esc(x)}</div>`)].join('')}
 $('rForm').addEventListener('input',rVerd);
-$('rForm').addEventListener('submit',async e=>{e.preventDefault();const o=rRead();if(!o.desc&&!o.size){$('r_verd').insertAdjacentHTML('afterbegin','<div class="bad">품명 또는 규격을 입력하세요</div>');return}
+$('rForm').addEventListener('submit',async e=>{e.preventDefault();const o=rRead();if(!o.desc||!o.size||!o.lc){$('r_verd').insertAdjacentHTML('afterbegin','<div class="bad">품명·규격·Line Class를 선택하세요</div>');return}
  if(!o.at)o.at=Date.now();await put('rcv',o);rFill(null)});
 $('r_reset').onclick=()=>rFill(null);
 
-$('r_import').onclick=async()=>{const rows=$('r_paste').value.split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c.some(x=>x.trim()));
- const cats=['Tube','Fitting','Valve','Gasket','Seal'];let n=0;const yes=v=>/^(y|yes|o|예|1|ep|true)$/i.test(String(v).trim());
- for(const c of rows){if(/입고일|date/i.test(c[0]))continue;const t=c.map(x=>(x||'').trim());
-  const cat=cats.find(k=>k.toLowerCase()===String(t[1]).toLowerCase())||(t[1]?'기타 접액부품':'Tube');
-  const o={id:uid(),at:Date.now(),date:t[0]||today(),cat,desc:t[2],size:t[3],mat:t[4],wall:t[5],ra:t[6],ep:yes(t[7]),lc:t[8],heat:t[9],lot:t[10],qty:t[11],unit:t[12]||'EA',vendor:t[13],zone:t[14],gmat:t[15]||'',ident:(t[16]||'').toUpperCase(),by:'',note:'',d:{},i:{}};
-  await put('rcv',o);n++}
- $('r_pmsg').textContent=n+'건 등록했습니다';if(n)$('r_paste').value=''};
+/* bulk import (new template or legacy 17 columns) */
+const HDR={'구분':'cat','품명':'desc','규격':'size','lineclass':'lc','lc':'lc','재질':'mat','heatno':'heat','heat':'heat','heat/lotno':'heat','수량':'qty','단위':'unit','보관구역':'zone','검사자':'by','identcode':'ident','lotno':'lot','공급사':'vendor','입고일':'date','두께':'wall','ra':'ra','ep':'ep','ep(y/n)':'ep','gasket재질':'gmat','비고':'note'};
+const NEWCOLS=['cat','desc','size','lc','mat','heat','qty','unit','zone','by','ident','lot','vendor','date'];
+const OLDCOLS=['date','cat','desc','size','mat','wall','ra','ep','lc','heat','lot','qty','unit','vendor','zone','gmat','ident'];
+const hkey=s=>String(s||'').replace(/[*\s.]/g,'').toLowerCase();
+const xdate=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
+ const s=String(v||'').trim().replace(/[./]/g,'-');const m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
+function bulkRows(rows){rows=rows.map(r=>r.map(x=>x==null?'':x)).filter(r=>r.some(x=>String(x).trim()));if(!rows.length)return[];
+ let map=null,start=0;const h0=rows[0].map(hkey);if(h0.some(k=>HDR[k])){map=h0.map(k=>HDR[k]||null);start=1}
+ else map=xdate(rows[0][0])?OLDCOLS:NEWCOLS;
+ const cats=['Tube','Fitting','Valve','Gasket','Seal','기타 접액부품'],yes=v=>/^(y|yes|o|예|1|ep|true)$/i.test(String(v).trim());const out=[];
+ for(const r of rows.slice(start)){const o={};map.forEach((k,i)=>{if(k&&r[i]!==undefined)o[k]=k==='date'?xdate(r[i]):String(r[i]).trim()});
+  if(Object.values(o).every(v=>!v))continue;if(/^(구분|입고일)$/.test(o.cat||'')||/^입고일$/.test(o.date||''))continue;
+  o.cat=cats.find(k=>k.toLowerCase()===String(o.cat||'').toLowerCase())||(o.cat?'기타 접액부품':'Tube');
+  const L=lcOf(o.lc);if(soft(o.cat)){if(!o.gmat)o.gmat=o.mat||'';o.mat='';if(!o.lot)o.lot=o.heat||''}else if(!o.mat&&L)o.mat=L.mat;
+  o.ep=o.ep!==undefined&&o.ep!==''?yes(o.ep):!!L?.ep;if(!soft(o.cat)&&L&&!o.wall){const w=wallMap(L.wall)[sizeN(o.size)];if(w!=null)o.wall=String(w)}
+  if(!o.zone&&L?.zone)o.zone=L.zone;o.unit=o.unit||'EA';o.date=o.date||today();o.ident=String(o.ident||'').toUpperCase();
+  out.push({id:uid(),at:Date.now(),by:'',note:'',d:{},i:{},...o})}
+ return out}
+async function bulkSave(list,msgEl){let n=0;for(const o of list){await put('rcv',o);n++}msgEl.textContent=n?`${n}건 입고 등록했습니다. 목록에서 증빙·검사를 체크하세요.`:'등록할 내용이 없습니다';return n}
+$('r_import').onclick=async()=>{const rows=$('r_paste').value.split(/\r?\n/).map(l=>l.split('\t'));const n=await bulkSave(bulkRows(rows),$('r_pmsg'));if(n)$('r_paste').value=''};
+$('r_file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('r_tmsg').textContent='파일을 읽는 중…';
+ try{if(!window.XLSX)throw new Error('엑셀 모듈 없음');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames.includes('입고양식')?'입고양식':wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});await bulkSave(bulkRows(rows),$('r_tmsg'))}
+ catch(err){$('r_tmsg').textContent='파일을 읽지 못했습니다. 회사 보안이 걸린 파일이면 엑셀에서 열어 줄을 복사해 아래 칸에 붙여넣으세요.'}};
+const loadJS=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+$('r_tpl').onclick=async()=>{const m=$('r_tmsg');m.textContent='양식을 만드는 중…';
+ try{await loadJS('exceljs.min.js');const wb=new ExcelJS.Workbook();wb.creator='BPE 배관자재 관리';
+  const lists={'구분':['Tube','Fitting','Valve','Gasket','Seal','기타 접액부품'],'품명(Fitting)':FIT,'규격':[...SZ_BPE.map(x=>x[0]),...SZ_KS.map(x=>x[0])],'Line Class':S.lc.map(l=>l.code),'재질':[...new Set([...METALS,...S.lc.map(l=>l.mat).filter(Boolean),...S.gs.map(g=>g.name)])],'단위':['EA','M','SET','본'],'보관구역':[...new Set([...S.lc.map(l=>l.zone),...S.rcv.map(r=>r.zone)].filter(Boolean))]};
+  const ws=wb.addWorksheet('입고양식',{views:[{state:'frozen',ySplit:1}]});
+  const cols=[['구분*',12,'구분'],['품명*',20,'품명(Fitting)'],['규격*',12,'규격'],['Line Class*',13,'Line Class'],['재질',11,'재질'],['Heat No.*',14],['수량*',8],['단위',7,'단위'],['보관구역',12,'보관구역'],['검사자',10],['Ident Code',15],['Lot No.',12],['공급사',12],['입고일',12]];
+  ws.columns=cols.map(([h,w])=>({header:h,width:w}));
+  const hr=ws.getRow(1);hr.height=24;hr.eachCell((c,i)=>{c.font={bold:true,color:{argb:'FF101418'}};c.alignment={vertical:'middle',horizontal:'center'};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:cols[i-1][0].includes('*')?'FFFFD84A':'FFE7E9EC'}};c.border={bottom:{style:'thin'}}});
+  const lsh=wb.addWorksheet('목록');const keys=Object.keys(lists);keys.forEach((k,i)=>{const col=lsh.getColumn(i+1);col.width=18;lsh.getCell(1,i+1).value=k;lsh.getCell(1,i+1).font={bold:true};lists[k].forEach((v,j)=>lsh.getCell(j+2,i+1).value=v)});
+  const colL=n=>String.fromCharCode(64+n);
+  cols.forEach(([h,w,lk],i)=>{if(!lk||!lists[lk].length)return;const li=keys.indexOf(lk)+1,ref=`'목록'!$${colL(li)}$2:$${colL(li)}$${lists[lk].length+1}`;
+   const strict=['구분','Line Class','단위'].includes(lk);
+   ws.dataValidations.add(`${colL(i+1)}2:${colL(i+1)}301`,{type:'list',allowBlank:true,formulae:[ref],showErrorMessage:strict,errorStyle:'stop',errorTitle:'목록에서 선택',error:'목록에 있는 값을 고르세요',showInputMessage:lk==='품명(Fitting)',promptTitle:'품명',prompt:'Fitting은 목록에서 고르고, 그 외는 직접 입력하세요'})});
+  for(let r=2;r<=301;r++){ws.getCell(r,7).numFmt='0.###';ws.getCell(r,14).numFmt='yyyy-mm-dd'}
+  const ex=wb.addWorksheet('작성 예시');ex.columns=cols.map(([h,w])=>({header:h.replace('*',''),width:w}));
+  const L0=S.lc[0]?.code||'BP-2';[['Tube','EP Tube','1-1/2"',L0,'316L','H24A117',60,'M','A-316L','김자재','TB01-000123','L-1208','대양스텐','2026-12-23'],['Fitting','90° Elbow','1-1/2"',L0,'316L','K7781',30,'EA','A-316L','김자재','EL01-000456','','',''],['Gasket','TC Gasket','1-1/2"',L0,'EPDM','G-2412',100,'EA','A-316L','김자재','','','','']].forEach(r=>ex.addRow(r));
+  ex.getRow(1).font={bold:true};ex.addRow([]);ex.addRow(['※ 예시입니다. 실제 작성은 "입고양식" 시트에 하세요. Gasket·Seal은 Heat No. 칸에 Lot No.를 적어도 됩니다.']);
+  const g=wb.addWorksheet('작성 방법');g.getColumn(1).width=100;['BPE 배관자재 일괄 입고 양식','','1. "입고양식" 시트 2행부터 한 줄에 Lot(Heat) 하나씩 적습니다. 노란 칸(*)은 필수입니다.','2. 구분·품명·규격·Line Class·재질·단위·보관구역은 칸을 누르면 오른쪽 화살표로 목록에서 고를 수 있습니다.','3. 품명은 구분이 Fitting일 때 목록에서 고르고, 그 외(Tube 등)는 직접 입력합니다.','4. 규격은 ASME BPE(1/4"~6") 또는 KS(8A~200A)에서 고릅니다. 리듀서 등은 직접 입력해도 됩니다.','5. 재질·보관구역을 비우면 Line Class 기준으로 자동 입력되고, 두께·EP도 Line Class 기준으로 채워집니다.','6. Ident Code를 넣으면 작업일보 앱의 Heat 선택 목록과 연결됩니다. 입고일을 비우면 등록한 날짜로 저장됩니다.','7. 앱 [입고·검사] 화면에서 "작성한 엑셀 파일 불러오기"를 누르거나, 제목행부터 작성한 줄까지 복사해 붙여넣기 칸에 붙여넣고 "입고 등록"을 누릅니다.','8. 등록 후 목록에서 증빙 4종·입고검사를 체크해야 합격 판정이 납니다.'].forEach((t,i)=>{const c=g.getCell(i+1,1);c.value=t;if(i===0)c.font={bold:true,size:14}});
+  wb.views=[{activeTab:0}];
+  const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='BPE_일괄입고_양식.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  m.textContent='양식을 받았습니다 (BPE_일괄입고_양식.xlsx). Line Class·보관구역 목록은 현재 기준 설정 값으로 들어 있습니다.'}
+ catch(err){m.textContent='양식을 만들지 못했습니다: '+(err.message||err)}};
 
 function rList(){const q=$('r_q').value.toLowerCase(),f=$('r_f').value;
  const rows=S.rcv.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0)).map(r=>({r,c:chk(r)})).filter(({r,c})=>(!f||c.st===f)&&(!q||[r.heat,r.lot,r.desc,r.size,r.mat,r.vendor].join(' ').toLowerCase().includes(q)));
@@ -588,7 +657,7 @@ $('q_mine').addEventListener('click',async e=>{const id=e.target.dataset?.cx;if(
 
 function renderAll(){const lo='<option value="">선택</option>'+S.lc.map(x=>`<option value="${esc(x.code)}">${esc(x.code)} · ${esc(x.mat)}${x.ep?' EP':''}</option>`).join('');
  ['r_lc','i_lc'].forEach(i=>{const v=$(i).value;$(i).innerHTML=lo;$(i).value=v});
- const v=$('r_gmat').value;$('r_gmat').innerHTML='<option value="">선택</option>'+S.gs.map(x=>`<option>${esc(x.name)}</option>`).join('');$('r_gmat').value=v;
+ rOpts();
  {const v=$('q_lc').value;$('q_lc').innerHTML=lo;$('q_lc').value=v}qCat();qCart();qLists();iOpts();rVerd();iVerd();xVerd();rList();iList();sList();tOut();xList();stdList();dash()}
 
 /* excel / backup */
