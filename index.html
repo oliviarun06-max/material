@@ -266,6 +266,9 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 <div class="row"><button type="submit">Line Class 저장</button><button type="button" class="g" id="l_reset">새로 작성</button></div></form>
 <div class="scroll"><table class="ls stack"><thead><tr><th>LC</th><th>재질</th><th>Ra max</th><th>EP</th><th>서비스 · 약품</th><th>운전</th><th>살균</th><th>보관구역</th><th></th></tr></thead><tbody id="l_list"></tbody></table></div>
 
+<h3>ASME BPE 표면조도 등급 (기본 제공)</h3>
+<p class="sm mut">고객사 Line Class를 등록하지 않아도 아래 등급을 Line Class로 고를 수 있습니다. 재질 316L, 두께는 BPE Tube 표준(1/4"·3/8" 0.89 mm, 1/2"~3" 1.65 mm, 4" 2.11 mm, 6" 2.77 mm) 기준입니다. 유체·온도·살균 조건은 없으므로 Gasket 적합성 판정이 필요하면 고객사 Line Class를 따로 등록하세요.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Line Class</th><th>재질</th><th>Ra max</th><th>EP</th><th>표면 처리</th></tr></thead><tbody id="l_bpe"></tbody></table></div>
 <h3 id="gTitle">Gasket · Seal 재질</h3>
 <form id="gForm" class="adm"><div class="f">
 <label>재질명<input id="g_name" placeholder="EPDM"></label>
@@ -333,7 +336,13 @@ let SET=rd(K.s,{}),Q=rd(K.q,[]),since=0,role=null,busy=false,lastSync=0,mode='';
 {const D=rd(K.d,null);if(D){COLS.forEach(c=>S[c]=D.S?.[c]||[]);since=D.since||0;role=D.role||null}}
 const URL_=()=>(SET.url||window.APP_CONFIG?.SERVER_URL||'').trim();
 const saveData=()=>wr(K.d,{S,since,role});
-const lcOf=c=>S.lc.find(x=>x.code===c);
+// ASME BPE 표면조도 등급(SF0~SF6) 기본 Line Class — 고객사 Line Class를 등록하면 함께 표시
+const BPE_W='1/4=0.89, 3/8=0.89, 1/2=1.65, 3/4=1.65, 1=1.65, 1-1/2=1.65, 2=1.65, 2-1/2=1.65, 3=1.65, 4=2.11, 6=2.77';
+const BPE_LC=[['SF0','',false,'Ra 요구 없음'],['SF1','0.51',false,'기계연마'],['SF2','0.64',false,'기계연마'],['SF3','0.76',false,'기계연마'],['SF4','0.38',true,'기계연마+전해연마'],['SF5','0.51',true,'기계연마+전해연마'],['SF6','0.64',true,'기계연마+전해연마']]
+ .map(([sf,ra,ep,how])=>({id:'bpe-'+sf,code:'BPE '+sf,mat:'316L',ra,ep,how,svc:'',chem:'',top:'',pop:'',st:'',stT:'',zone:'',wall:BPE_W,builtin:true}));
+const allLC=()=>[...S.lc,...BPE_LC.filter(b=>!S.lc.some(l=>l.code===b.code))];
+const lcLabel=x=>x.builtin?`${x.code} · 316L ${x.ra?'Ra ≤ '+x.ra+' µm':'Ra 요구 없음'}${x.ep?' · EP':''}`:`${x.code} · ${x.mat}${x.ep?' EP':''}`;
+const lcOf=c=>allLC().find(x=>x.code===c);
 const gsOf=n=>S.gs.find(x=>x.name===n);
 
 function setMode(m){if(m)mode=m;const t=lastSync?new Date(lastSync).toTimeString().slice(0,5):'';
@@ -477,7 +486,7 @@ $('r_file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 const loadJS=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
 $('r_tpl').onclick=async()=>{const m=$('r_tmsg');m.textContent='양식을 만드는 중…';
  try{await loadJS('exceljs.min.js');const wb=new ExcelJS.Workbook();wb.creator='BPE 배관자재 관리';
-  const lists={'구분':['Tube','Fitting','Valve','Gasket','Seal','기타 접액부품'],'품명(Fitting)':FIT,'규격':[...SZ_BPE.map(x=>x[0]),...SZ_S.map(x=>x[0]),...SZ_KS.map(x=>x[0])],'Line Class':S.lc.map(l=>l.code),'재질':[...new Set([...METALS,...S.lc.map(l=>l.mat).filter(Boolean),...S.gs.map(g=>g.name)])],'단위':['EA','M','SET','본'],'보관구역':[...new Set([...S.lc.map(l=>l.zone),...S.rcv.map(r=>r.zone)].filter(Boolean))]};
+  const lists={'구분':['Tube','Fitting','Valve','Gasket','Seal','기타 접액부품'],'품명(Fitting)':FIT,'규격':[...SZ_BPE.map(x=>x[0]),...SZ_S.map(x=>x[0]),...SZ_KS.map(x=>x[0])],'Line Class':allLC().map(l=>l.code),'재질':[...new Set([...METALS,...S.lc.map(l=>l.mat).filter(Boolean),...S.gs.map(g=>g.name)])],'단위':['EA','M','SET','본'],'보관구역':[...new Set([...S.lc.map(l=>l.zone),...S.rcv.map(r=>r.zone)].filter(Boolean))]};
   const ws=wb.addWorksheet('입고양식',{views:[{state:'frozen',ySplit:1}]});
   const cols=[['구분*',12,'구분'],['품명*',20,'품명(Fitting)'],['규격*',12,'규격'],['Line Class*',13,'Line Class'],['재질',11,'재질'],['Heat No.*',14],['수량*',8],['단위',7,'단위'],['보관구역',12,'보관구역'],['검사자',10],['Ident Code',15],['Lot No.',12],['공급사',12],['입고일',12]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w}));
@@ -489,7 +498,7 @@ $('r_tpl').onclick=async()=>{const m=$('r_tmsg');m.textContent='양식을 만드
    ws.dataValidations.add(`${colL(i+1)}2:${colL(i+1)}301`,{type:'list',allowBlank:true,formulae:[ref],showErrorMessage:strict,errorStyle:'stop',errorTitle:'목록에서 선택',error:'목록에 있는 값을 고르세요',showInputMessage:lk==='품명(Fitting)',promptTitle:'품명',prompt:'Fitting은 목록에서 고르고, 그 외는 직접 입력하세요'})});
   for(let r=2;r<=301;r++){ws.getCell(r,7).numFmt='0.###';ws.getCell(r,14).numFmt='yyyy-mm-dd'}
   const ex=wb.addWorksheet('작성 예시');ex.columns=cols.map(([h,w])=>({header:h.replace('*',''),width:w}));
-  const L0=S.lc[0]?.code||'BP-2';[['Tube','EP Tube','1-1/2"',L0,'316L','H24A117',60,'M','A-316L','김자재','TB01-000123','L-1208','대양스텐','2026-12-23'],['Fitting','90° Elbow','1-1/2"',L0,'316L','K7781',30,'EA','A-316L','김자재','EL01-000456','','',''],['Gasket','TC Gasket','1-1/2"',L0,'EPDM','G-2412',100,'EA','A-316L','김자재','','','','']].forEach(r=>ex.addRow(r));
+  const L0=S.lc[0]?.code||'BPE SF4';[['Tube','EP Tube','1-1/2"',L0,'316L','H24A117',60,'M','A-316L','김자재','TB01-000123','L-1208','대양스텐','2026-12-23'],['Fitting','90° Elbow','1-1/2"',L0,'316L','K7781',30,'EA','A-316L','김자재','EL01-000456','','',''],['Gasket','TC Gasket','1-1/2"',L0,'EPDM','G-2412',100,'EA','A-316L','김자재','','','','']].forEach(r=>ex.addRow(r));
   ex.getRow(1).font={bold:true};ex.addRow([]);ex.addRow(['※ 예시입니다. 실제 작성은 "입고양식" 시트에 하세요. Gasket·Seal은 Heat No. 칸에 Lot No.를 적어도 됩니다.']);
   const g=wb.addWorksheet('작성 방법');g.getColumn(1).width=100;['BPE 배관자재 일괄 입고 양식','','1. "입고양식" 시트 2행부터 한 줄에 Lot(Heat) 하나씩 적습니다. 노란 칸(*)은 필수입니다.','2. 구분·품명·규격·Line Class·재질·단위·보관구역은 칸을 누르면 오른쪽 화살표로 목록에서 고를 수 있습니다.','3. 품명은 구분이 Fitting일 때 목록에서 고르고, 그 외(Tube 등)는 직접 입력합니다.','4. 규격은 ASME BPE(1/4"~6"), S 규격(1S~4S) 또는 KS(8A~200A)에서 고릅니다. 리듀서 등은 직접 입력해도 됩니다.','5. 재질·보관구역을 비우면 Line Class 기준으로 자동 입력되고, 두께·EP도 Line Class 기준으로 채워집니다.','6. Ident Code를 넣으면 작업일보 앱의 Heat 선택 목록과 연결됩니다. 입고일을 비우면 등록한 날짜로 저장됩니다.','7. 앱 [입고·검사] 화면에서 "작성한 엑셀 파일 불러오기"를 누르거나, 제목행부터 작성한 줄까지 복사해 붙여넣기 칸에 붙여넣고 "입고 등록"을 누릅니다.','8. 등록 후 목록에서 증빙 4종·입고검사를 체크해야 합격 판정이 납니다.'].forEach((t,i)=>{const c=g.getCell(i+1,1);c.value=t;if(i===0)c.font={bold:true,size:14}});
   wb.views=[{activeTab:0}];
@@ -572,7 +581,8 @@ $('g_reset').onclick=()=>gFill(null);
 function stdList(){
  $('l_list').innerHTML=S.lc.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.mat)}</td><td>${esc(x.ra)} µm</td><td>${x.ep?'요구':'-'}</td><td>${esc(x.svc)}<br><span class="mut sm">${esc(x.chem)}</span></td><td>${esc(x.top)}℃ · ${esc(x.pop)} bar</td><td>${esc(x.st||'-')} ${x.st?esc(x.stT)+'℃':''}</td><td>${esc(x.zone)}</td><td><button type="button" class="g adm" data-ed="${esc(x.id)}">수정</button></td></tr>`).join('')||'<tr><td colspan="9" class="mut">등록된 Line Class가 없습니다.</td></tr>';
  $('g_list').innerHTML=S.gs.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.tmax)}℃</td><td>${esc(x.pmax)} bar</td><td>${x.sip?'가능':'불가'}</td><td>${esc(x.bad)}</td><td>${esc(x.note)}</td><td><button type="button" class="g adm" data-ed="${esc(x.id)}">수정</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">등록된 재질이 없습니다.</td></tr>';
- $('seedRow').style.display=S.lc.length||S.gs.length?'none':'flex'}
+ $('seedRow').style.display=S.lc.length||S.gs.length?'none':'flex';
+ $('l_bpe').innerHTML=BPE_LC.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>316L</td><td>${x.ra?esc(x.ra)+' µm':'요구 없음'}</td><td>${x.ep?'요구':'-'}</td><td>${esc(x.how)}</td></tr>`).join('')}
 $('l_list').onclick=e=>{const id=e.target.dataset?.ed;if(id){lFill(S.lc.find(x=>x.id===id));$('lForm').scrollIntoView({block:'start'})}};
 $('g_list').onclick=e=>{const id=e.target.dataset?.ed;if(id){gFill(S.gs.find(x=>x.id===id));$('gForm').scrollIntoView({block:'start'})}};
 $('seed').onclick=async()=>{const W='1/2=1.65, 3/4=1.65, 1=1.65, 1-1/2=1.65, 2=1.65, 2-1/2=1.65, 3=1.65, 4=2.11';
@@ -656,7 +666,7 @@ $('q_pend').addEventListener('click',async e=>{const d=e.target.dataset;if(d?.go
  if(d?.rj){const q=S.req.find(x=>x.id===d.rj);const why=$('rj_'+d.rj).value.trim();if(!why){$('rj_'+d.rj).focus();return}await put('req',{...q,st:'반려',rej:why,done:{at:Date.now(),by:SET.name||''}})}});
 $('q_mine').addEventListener('click',async e=>{const id=e.target.dataset?.cx;if(!id)return;const q=S.req.find(x=>x.id===id);if(q&&q.st==='대기')await put('req',{...q,st:'취소'})});
 
-function renderAll(){const lo='<option value="">선택</option>'+S.lc.map(x=>`<option value="${esc(x.code)}">${esc(x.code)} · ${esc(x.mat)}${x.ep?' EP':''}</option>`).join('');
+function renderAll(){const lo='<option value="">선택</option>'+(S.lc.length?`<optgroup label="고객사 승인 Line Class">${S.lc.map(x=>`<option value="${esc(x.code)}">${esc(lcLabel(x))}</option>`).join('')}</optgroup>`:'')+`<optgroup label="ASME BPE 표면조도 등급">${BPE_LC.filter(b=>!S.lc.some(l=>l.code===b.code)).map(x=>`<option value="${esc(x.code)}">${esc(lcLabel(x))}</option>`).join('')}</optgroup>`;
  ['r_lc','i_lc'].forEach(i=>{const v=$(i).value;$(i).innerHTML=lo;$(i).value=v});
  rOpts();
  {const v=$('q_lc').value;$('q_lc').innerHTML=lo;$('q_lc').value=v}qCat();qCart();qLists();iOpts();rVerd();iVerd();xVerd();rList();iList();sList();tOut();xList();stdList();dash()}
